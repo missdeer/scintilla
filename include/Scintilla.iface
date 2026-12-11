@@ -3510,7 +3510,7 @@ val SC_CHARACTERSOURCE_IME_RESULT=2
 # Events
 
 evt void StyleNeeded=2000(int position)
-evt void CharAdded=2001(int ch, int characterSource, string text, int length)
+evt void CharAdded=2001(int ch, int characterSource, string text, int length, int inputCharacters)
 evt void SavePointReached=2002(void)
 evt void SavePointLeft=2003(void)
 evt void ModifyAttemptRO=2004(void)
@@ -3542,6 +3542,7 @@ evt void FocusOut=2029(void)
 evt void AutoCCompleted=2030(string text, int position, int ch, CompletionMethods listCompletionMethod)
 evt void MarginRightClick=2031(int modifiers, int position, int margin)
 evt void AutoCSelectionChange=2032(int listType, string text, int position)
+evt void BeforeChar=2033(int ch, int characterSource, string text, int length, int inputCharacters)
 
 cat Provisional
 

@@ -2079,7 +2079,7 @@ SelectionPosition Editor::RealizeVirtualSpace(const SelectionPosition position) 
 
 void Editor::AddChar(char ch) {
 	const char s[1] {ch};
-	InsertCharacter(std::string_view(s, 1), CharacterSource::DirectInput);
+	InsertCharacter(std::string_view(s, 1), CharacterSource::DirectInput, 1);
 }
 
 void Editor::FilterSelections() {
@@ -2090,12 +2090,14 @@ void Editor::FilterSelections() {
 }
 
 // InsertCharacter inserts a character encoded in document code page.
-void Editor::InsertCharacter(std::string_view sv, CharacterSource charSource) {
+void Editor::InsertCharacter(std::string_view sv, CharacterSource charSource, Sci::Position inputCharacters) {
 	if (sv.empty()) {
 		return;
 	}
 
 	const int ch = CharacterValue(sv, pdoc->dbcsCodePage == CpUtf8);
+
+	NotifyBeforeChar(ch, charSource, sv, inputCharacters);
 
 	FilterSelections();
 	bool wrapOccurred = false;
@@ -2160,7 +2162,7 @@ void Editor::InsertCharacter(std::string_view sv, CharacterSource charSource) {
 		SetLastXChosen();
 	}
 
-	NotifyChar(ch, charSource, sv);
+	NotifyChar(ch, charSource, sv, inputCharacters);
 
 	if (recordingMacro && charSource != CharacterSource::TentativeInput) {
 		std::string copy(sv); // ensure NUL-terminated
@@ -2548,13 +2550,25 @@ void Editor::NotifyGroupCompleted(Document *, void *) noexcept {
 	}
 }
 
-void Editor::NotifyChar(int ch, CharacterSource charSource, std::string_view text) {
+void Editor::NotifyChar(int ch, CharacterSource charSource, std::string_view text, Sci::Position inputCharacters) {
 	NotificationData scn = {};
 	scn.nmhdr.code = Notification::CharAdded;
 	scn.ch = ch;
 	scn.characterSource = charSource;
 	scn.text = text.data();
 	scn.length = text.length();
+	scn.inputCharacters = inputCharacters;
+	NotifyParent(scn);
+}
+
+void Editor::NotifyBeforeChar(int ch, Scintilla::CharacterSource charSource, std::string_view text, Sci::Position inputCharacters) {
+	NotificationData scn = {};
+	scn.nmhdr.code = Notification::BeforeChar;
+	scn.ch = ch;
+	scn.characterSource = charSource;
+	scn.text = text.data();
+	scn.length = text.length();
+	scn.inputCharacters = inputCharacters;
 	NotifyParent(scn);
 }
 
@@ -3343,7 +3357,7 @@ void Editor::NewLine() {
 	for (size_t i = 0; i < countInsertions; i++) {
 		for (const char ch : eol) {
 			const std::string txt(1, ch);
-			NotifyChar(ch, CharacterSource::DirectInput, txt);
+			NotifyChar(ch, CharacterSource::DirectInput, txt, eol.length());
 			if (recordingMacro) {
 				NotifyMacroRecord(Message::ReplaceSel, 0, SPtrFromPtr(txt.c_str()));
 			}

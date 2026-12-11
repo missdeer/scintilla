@@ -164,6 +164,17 @@ int wheelEventYDelta(QWheelEvent *event) {
 #endif
 }
 
+size_t UTF32LengthW(const QString &text) {
+	size_t length = 0;
+	const int strLen = text.length();
+	for (int i = 0; i < strLen;) {
+		const size_t ucWidth = text.at(i).isHighSurrogate() ? 2 : 1;
+		length++;
+		i += ucWidth;
+	}
+	return length;
+}
+
 }
 
 void ScintillaEditBase::wheelEvent(QWheelEvent *event)
@@ -268,13 +279,14 @@ void ScintillaEditBase::keyPressEvent(QKeyEvent *event)
 
 		QString text = event->text();
 		if (input && !text.isEmpty() && text[0].isPrint()) {
+			const Sci::Position inputCharacters = UTF32LengthW(text);
 			const int strLen = text.length();
 			for (int i = 0; i < strLen;) {
 				const int ucWidth = text.at(i).isHighSurrogate() ? 2 : 1;
 				const QString oneCharUTF16 = text.mid(i, ucWidth);
 				const QByteArray oneChar = sqt->BytesForDocument(oneCharUTF16);
 
-				sqt->InsertCharacter(std::string_view(oneChar.data(), oneChar.length()), CharacterSource::DirectInput);
+				sqt->InsertCharacter(std::string_view(oneChar.data(), oneChar.length()), CharacterSource::DirectInput, inputCharacters);
 				i += ucWidth;
 			}
 		} else {
@@ -565,13 +577,15 @@ void ScintillaEditBase::inputMethodEvent(QInputMethodEvent *event)
 	if (!event->commitString().isEmpty()) {
 		const QString &commitStr = event->commitString();
 		const int commitStrLen = commitStr.length();
+		const Sci::Position inputCharacters = UTF32LengthW(commitStr);
 
 		for (int i = 0; i < commitStrLen;) {
 			const int ucWidth = commitStr.at(i).isHighSurrogate() ? 2 : 1;
 			const QString oneCharUTF16 = commitStr.mid(i, ucWidth);
 			const QByteArray oneChar = sqt->BytesForDocument(oneCharUTF16);
 
-			sqt->InsertCharacter(std::string_view(oneChar.data(), oneChar.length()), CharacterSource::DirectInput);
+			sqt->InsertCharacter(std::string_view(oneChar.data(), oneChar.length()),
+				CharacterSource::DirectInput, inputCharacters);
 			i += ucWidth;
 		}
 
@@ -592,13 +606,15 @@ void ScintillaEditBase::inputMethodEvent(QInputMethodEvent *event)
 
 		std::vector<int> imeIndicator = MapImeIndicators(event);
 
+		const Sci::Position inputCharacters = UTF32LengthW(preeditStr);
 		for (int i = 0; i < preeditStrLen;) {
 			const int ucWidth = preeditStr.at(i).isHighSurrogate() ? 2 : 1;
 			const QString oneCharUTF16 = preeditStr.mid(i, ucWidth);
 			const QByteArray oneChar = sqt->BytesForDocument(oneCharUTF16);
 			const int oneCharLen = oneChar.length();
 
-			sqt->InsertCharacter(std::string_view(oneChar.data(), oneCharLen), CharacterSource::TentativeInput);
+			sqt->InsertCharacter(std::string_view(oneChar.data(), oneCharLen),
+				CharacterSource::TentativeInput, inputCharacters);
 
 			sqt->DrawImeIndicator(imeIndicator[i], oneCharLen);
 			i += ucWidth;

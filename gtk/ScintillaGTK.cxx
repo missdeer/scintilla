@@ -2467,7 +2467,7 @@ void ScintillaGTK::CommitThis(char *commitStr) {
 			if (!IsUnicodeMode())
 				docChar = ConvertText(u8Char, u8CharLen, charSetSource, "UTF-8", true);
 
-			InsertCharacter(docChar, CharacterSource::DirectInput);
+			InsertCharacter(docChar, CharacterSource::DirectInput, uniStrLen);
 		}
 		g_free(uniStr);
 		ShowCaretAtCurrentPosition();
@@ -2529,7 +2529,7 @@ void ScintillaGTK::PreeditChangedInlineThis() {
 			if (!IsUnicodeMode())
 				docChar = ConvertText(u8Char, u8CharLen, charSetSource, "UTF-8", true);
 
-			InsertCharacter(docChar, CharacterSource::TentativeInput);
+			InsertCharacter(docChar, CharacterSource::TentativeInput, preeditStr.uniStrLen);
 
 			DrawImeIndicator(indicator[i], docChar.size());
 		}

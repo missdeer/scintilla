@@ -2291,23 +2291,25 @@ ptrdiff_t ScintillaCocoa::InsertText(NSString *input, CharacterSource charSource
 		std::string encoded = EncodedBytesString((__bridge CFStringRef)input,
 							 kCFStringEncodingUTF8);
 		std::string_view sv = encoded;
+		const Sci::Position inputCharacters = UTF32Length(sv);
 		while (sv.length()) {
 			const unsigned char leadByte = sv[0];
 			const unsigned int bytesInCharacter = UTF8BytesOfLead[leadByte];
-			InsertCharacter(sv.substr(0, bytesInCharacter), charSource);
+			InsertCharacter(sv.substr(0, bytesInCharacter), charSource, inputCharacters);
 			sv.remove_prefix(bytesInCharacter);
 		}
 		return encoded.length();
 	} else {
 		const CFStringEncoding encoding = EncodingFromCharacterSet(IsUnicodeMode(),
 									   vs.styles[StyleDefault].characterSet);
+		const Sci::Position inputCharacters = [input length];
 		ptrdiff_t lengthInserted = 0;
 		for (NSInteger i = 0; i < [input length]; i++) {
 			NSString *character = [input substringWithRange:NSMakeRange(i, 1)];
 			std::string encoded = EncodedBytesString((__bridge CFStringRef)character,
 								 encoding);
 			lengthInserted += encoded.length();
-			InsertCharacter(encoded, charSource);
+			InsertCharacter(encoded, charSource, inputCharacters);
 		}
 
 		return lengthInserted;

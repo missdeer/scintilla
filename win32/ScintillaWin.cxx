@@ -1485,6 +1485,17 @@ std::vector<int> MapImeIndicators(std::vector<BYTE> inputStyle) {
 	return imeIndicator;
 }
 
+constexpr Sci::Position UTF32LengthW(std::wstring_view wsv) noexcept {
+	Sci::Position length = 0;
+	for (size_t i = 0; i < wsv.length();) {
+		const size_t ucWidth = UTF16CharLength(wsv[i]);
+		i += ucWidth;
+		length++;
+	}
+	return length;
+}
+
+
 }
 
 void ScintillaWin::AddWString(std::wstring_view wsv, CharacterSource charSource) {
@@ -1492,11 +1503,12 @@ void ScintillaWin::AddWString(std::wstring_view wsv, CharacterSource charSource)
 		return;
 
 	const int codePage = CodePageOfDocument();
+	const Sci::Position inputCharacters = UTF32LengthW(wsv);
 	for (size_t i = 0; i < wsv.size(); ) {
 		const size_t ucWidth = UTF16CharLength(wsv[i]);
 		const std::string docChar = StringEncode(wsv.substr(i, ucWidth), codePage);
 
-		InsertCharacter(docChar, charSource);
+		InsertCharacter(docChar, charSource, inputCharacters);
 		i += ucWidth;
 	}
 }
@@ -1548,11 +1560,12 @@ sptr_t ScintillaWin::HandleCompositionInline(uptr_t, sptr_t lParam) {
 
 		const int codePage = CodePageOfDocument();
 		const std::wstring_view wsv = wcs;
+		const Sci::Position inputCharacters = UTF32LengthW(wsv);
 		for (size_t i = 0; i < wsv.size(); ) {
 			const size_t ucWidth = UTF16CharLength(wsv[i]);
 			const std::string docChar = StringEncode(wsv.substr(i, ucWidth), codePage);
 
-			InsertCharacter(docChar, CharacterSource::TentativeInput);
+			InsertCharacter(docChar, CharacterSource::TentativeInput, inputCharacters);
 
 			DrawImeIndicator(imeIndicator[i], docChar.size());
 			i += ucWidth;

@@ -9208,7 +9208,7 @@ struct SCNotification {
 	/* SCN_AUTOCSELECTIONCHANGE */
 
 	int ch;
-	/* SCN_CHARADDED, SCN_KEY, SCN_AUTOCCOMPLETED, SCN_AUTOCSELECTION, */
+	/* SCN_CHARADDED, SCN_BEFORECHAR, SCN_KEY, SCN_AUTOCCOMPLETED, SCN_AUTOCSELECTION, */
 	/* SCN_USERLISTSELECTION */
 	int modifiers;
 	/* SCN_KEY, SCN_DOUBLECLICK, SCN_HOTSPOTCLICK, SCN_HOTSPOTDOUBLECLICK, */
@@ -9217,10 +9217,10 @@ struct SCNotification {
 
 	int modificationType;	/* SCN_MODIFIED */
 	const char *text;
-	/* SCN_MODIFIED, SCN_CHARADDED, SCN_USERLISTSELECTION, SCN_URIDROPPED, */
+	/* SCN_MODIFIED, SCN_CHARADDED, SCN_BEFORECHAR, SCN_USERLISTSELECTION, SCN_URIDROPPED, */
 	/* SCN_AUTOCCOMPLETED, SCN_AUTOCSELECTION, SCN_AUTOCSELECTIONCHANGE */
 
-	Sci_Position length;		/* SCN_MODIFIED, SCN_CHARADDED */
+	Sci_Position length;		/* SCN_MODIFIED, SCN_CHARADDED, SCN_BEFORECHAR */
 	Sci_Position linesAdded;	/* SCN_MODIFIED */
 	int message;	/* SCN_MACRORECORD */
 	uptr_t wParam;	/* SCN_MACRORECORD */
@@ -9237,7 +9237,8 @@ struct SCNotification {
 	int updated;	/* SCN_UPDATEUI */
 	int listCompletionMethod;
 	/* SCN_AUTOCSELECTION, SCN_AUTOCCOMPLETED, SCN_USERLISTSELECTION */
-	int characterSource;	/* SCN_CHARADDED */
+	int characterSource;	/* SCN_CHARADDED, SCN_BEFORECHAR */
+	size_t inputCharacters;	/* SCN_CHARADDED, SCN_BEFORECHAR */
 };
 </pre>
 
@@ -9275,6 +9276,7 @@ struct SCNotification {
      <a class="message" href="#SCN_AUTOCCOMPLETED">SCN_AUTOCCOMPLETED</a><br />
      <a class="message" href="#SCN_MARGINRIGHTCLICK">SCN_MARGINRIGHTCLICK</a><br />
      <a class="message" href="#SCN_AUTOCSELECTIONCHANGE">SCN_AUTOCSELECTIONCHANGE</a><br />
+     <a class="message" href="#SCN_BEFORECHAR">SCN_BEFORECHAR</a><br />
     </code>
 
     <p>The following <code>SCI_*</code> messages are associated with these notifications:</p>
@@ -9338,6 +9340,9 @@ struct SCNotification {
         This notification is sent before the character has been styled so processing that depends on
         styling should instead be performed in the SCN_UPDATEUI notification.</p>
     <p>The <code>SCNotification::characterSource</code> field is the source of the character.</p>
+    <p>The <code>SCNotification::inputCharacters</code> field is the number of characters in this input action
+    which is commonly 1 for direct typing but there may be multiple characters when an IME is forming or finalizing
+    some text. This can be used to trigger only on direct character typing so as to avoid disrupting IME input.</p>
     <p>The text of the character is in the <code>SCNotification::text</code> and <code>SCNotification::length</code> fields.</p>
 
     <table class="standard" summary="Character Source">
@@ -9376,6 +9381,13 @@ struct SCNotification {
 
       </tbody>
     </table>
+
+    <p><b id="SCN_BEFORECHAR">SCN_BEFORECHAR</b><br />
+     This is sent when the user types characters that will be inserted into the text.
+     The container can use this to decide to perform some action such as surrounding the
+     selection with braces if a brace is typed.
+     The same <code>SCNotification</code> fields are used as
+     <a class="seealso" href="#SCN_CHARADDED">SCN_CHARADDED</a>.</p>
 
     <p><b id="SCN_SAVEPOINTREACHED">SCN_SAVEPOINTREACHED</b><br />
      <b id="SCN_SAVEPOINTLEFT">SCN_SAVEPOINTLEFT</b><br />

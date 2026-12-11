@@ -96,7 +96,7 @@ struct NotificationData {
 	/* SCN_AUTOCSELECTIONCHANGE */
 
 	int ch;
-	/* SCN_CHARADDED, SCN_KEY, SCN_AUTOCCOMPLETED, SCN_AUTOCSELECTION, */
+	/* SCN_CHARADDED, SCN_BEFORECHAR, SCN_KEY, SCN_AUTOCCOMPLETED, SCN_AUTOCSELECTION, */
 	/* SCN_USERLISTSELECTION */
 	KeyMod modifiers;
 	/* SCN_KEY, SCN_DOUBLECLICK, SCN_HOTSPOTCLICK, SCN_HOTSPOTDOUBLECLICK, */
@@ -105,10 +105,10 @@ struct NotificationData {
 
 	ModificationFlags modificationType;	/* SCN_MODIFIED */
 	const char *text;
-	/* SCN_MODIFIED, SCN_CHARADDED, SCN_USERLISTSELECTION, SCN_URIDROPPED, */
+	/* SCN_MODIFIED, SCN_CHARADDED, SCN_BEFORECHAR, SCN_USERLISTSELECTION, SCN_URIDROPPED, */
 	/* SCN_AUTOCCOMPLETED, SCN_AUTOCSELECTION, SCN_AUTOCSELECTIONCHANGE */
 
-	Position length;		/* SCN_MODIFIED, SCN_CHARADDED */
+	Position length;		/* SCN_MODIFIED, SCN_CHARADDED, SCN_BEFORECHAR */
 	Position linesAdded;	/* SCN_MODIFIED */
 	Message message;	/* SCN_MACRORECORD */
 	uptr_t wParam;	/* SCN_MACRORECORD */
@@ -125,7 +125,8 @@ struct NotificationData {
 	Update updated;	/* SCN_UPDATEUI */
 	CompletionMethods listCompletionMethod;
 	/* SCN_AUTOCSELECTION, SCN_AUTOCCOMPLETED, SCN_USERLISTSELECTION */
-	CharacterSource characterSource;	/* SCN_CHARADDED */
+	CharacterSource characterSource;	/* SCN_CHARADDED, SCN_BEFORECHAR */
+	Position inputCharacters;	/* SCN_CHARADDED, SCN_BEFORECHAR */
 };
 
 }

@@ -436,7 +436,7 @@ protected:	// ScintillaBase subclass needs access to much of Editor
 	void FilterSelections();
 	SelectionPosition RealizeVirtualSpace(SelectionPosition position);
 	void AddChar(char ch);
-	virtual void InsertCharacter(std::string_view sv, Scintilla::CharacterSource charSource);
+	virtual void InsertCharacter(std::string_view sv, Scintilla::CharacterSource charSource, Sci::Position inputCharacters);
 	void ClearSelectionRange(SelectionRange &range);
 	void ClearBeforeTentativeStart();
 	void InsertPaste(std::string_view text);
@@ -469,7 +469,8 @@ protected:	// ScintillaBase subclass needs access to much of Editor
 	virtual int GetCtrlID() { return ctrlID; }
 	virtual void NotifyParent(Scintilla::NotificationData scn) = 0;
 	virtual void NotifyStyleToNeeded(Sci::Position endStyleNeeded);
-	void NotifyChar(int ch, Scintilla::CharacterSource charSource, std::string_view text);
+	void NotifyChar(int ch, Scintilla::CharacterSource charSource, std::string_view text, Sci::Position inputCharacters);
+	void NotifyBeforeChar(int ch, Scintilla::CharacterSource charSource, std::string_view text, Sci::Position inputCharacters);
 	void NotifySavePoint(bool isSavePoint);
 	void NotifyModifyAttempt();
 	virtual void NotifyDoubleClick(Point pt, Scintilla::KeyMod modifiers);

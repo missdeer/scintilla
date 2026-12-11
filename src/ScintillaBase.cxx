@@ -78,18 +78,18 @@ void ScintillaBase::Finalise() {
 	popup.Destroy();
 }
 
-void ScintillaBase::InsertCharacter(std::string_view sv, CharacterSource charSource) {
+void ScintillaBase::InsertCharacter(std::string_view sv, CharacterSource charSource, Sci::Position inputCharacters) {
 	const bool acActive = ac.Active();
 	const bool isFillUp = acActive && ac.IsFillUpChar(sv[0]);
 	if (!isFillUp) {
-		Editor::InsertCharacter(sv, charSource);
+		Editor::InsertCharacter(sv, charSource, inputCharacters);
 	}
 	if (acActive && ac.Active()) { // if it was and still is active
 		AutoCompleteCharacterAdded(sv[0]);
 		// For fill ups add the character after the autocompletion has
 		// triggered so containers see the key so can display a calltip.
 		if (isFillUp) {
-			Editor::InsertCharacter(sv, charSource);
+			Editor::InsertCharacter(sv, charSource, inputCharacters);
 		}
 	}
 }
