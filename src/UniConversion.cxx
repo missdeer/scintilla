@@ -271,6 +271,29 @@ size_t UTF32FromUTF8(std::string_view svu8, unsigned int *tbuf, size_t tlen) {
 	return ui;
 }
 
+int CharacterValue(std::string_view sv, bool isUTF8) {
+	constexpr int requiresTrailBytes = 0xC0;
+	int ch = static_cast<unsigned char>(sv[0]);
+	if (!isUTF8) {
+		if (sv.length() > 1) {
+			// DBCS code page or DBCS font character set.
+			ch = (ch << 8) | static_cast<unsigned char>(sv[1]);
+		}
+	} else {
+		if ((ch < requiresTrailBytes) || (1 == sv.length())) {
+			// Handles UTF-8 characters between 0x01 and 0x7F and single byte
+			// characters when not in UTF-8 mode.
+			// Also treats \0 and naked trail bytes 0x80 to 0xBF as valid
+			// characters representing themselves.
+		} else {
+			unsigned int utf32[1] = { 0 };
+			UTF32FromUTF8(sv, utf32, std::size(utf32));
+			ch = utf32[0];
+		}
+	}
+	return ch;
+}
+
 std::wstring WStringFromUTF8(std::string_view svu8) {
 	if constexpr (sizeof(wchar_t) == 2) {
 		const size_t len16 = UTF16Length(svu8);

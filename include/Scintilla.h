@@ -1450,10 +1450,10 @@ struct SCNotification {
 
 	int modificationType;	/* SCN_MODIFIED */
 	const char *text;
-	/* SCN_MODIFIED, SCN_USERLISTSELECTION, SCN_URIDROPPED, */
+	/* SCN_MODIFIED, SCN_CHARADDED, SCN_USERLISTSELECTION, SCN_URIDROPPED, */
 	/* SCN_AUTOCCOMPLETED, SCN_AUTOCSELECTION, SCN_AUTOCSELECTIONCHANGE */
 
-	Sci_Position length;		/* SCN_MODIFIED */
+	Sci_Position length;		/* SCN_MODIFIED, SCN_CHARADDED */
 	Sci_Position linesAdded;	/* SCN_MODIFIED */
 	int message;	/* SCN_MACRORECORD */
 	uptr_t wParam;	/* SCN_MACRORECORD */

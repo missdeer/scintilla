@@ -9217,10 +9217,10 @@ struct SCNotification {
 
 	int modificationType;	/* SCN_MODIFIED */
 	const char *text;
-	/* SCN_MODIFIED, SCN_USERLISTSELECTION, SCN_URIDROPPED, */
+	/* SCN_MODIFIED, SCN_CHARADDED, SCN_USERLISTSELECTION, SCN_URIDROPPED, */
 	/* SCN_AUTOCCOMPLETED, SCN_AUTOCSELECTION, SCN_AUTOCSELECTIONCHANGE */
 
-	Sci_Position length;		/* SCN_MODIFIED */
+	Sci_Position length;		/* SCN_MODIFIED, SCN_CHARADDED */
 	Sci_Position linesAdded;	/* SCN_MODIFIED */
 	int message;	/* SCN_MACRORECORD */
 	uptr_t wParam;	/* SCN_MACRORECORD */
@@ -9338,6 +9338,7 @@ struct SCNotification {
         This notification is sent before the character has been styled so processing that depends on
         styling should instead be performed in the SCN_UPDATEUI notification.</p>
     <p>The <code>SCNotification::characterSource</code> field is the source of the character.</p>
+    <p>The text of the character is in the <code>SCNotification::text</code> and <code>SCNotification::length</code> fields.</p>
 
     <table class="standard" summary="Character Source">
       <tbody>

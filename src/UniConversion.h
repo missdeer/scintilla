@@ -22,6 +22,7 @@ size_t UTF16Length(std::string_view svu8) noexcept;
 size_t UTF16FromUTF8(std::string_view svu8, wchar_t *tbuf, size_t tlen);
 size_t UTF32Length(std::string_view svu8) noexcept;
 size_t UTF32FromUTF8(std::string_view svu8, unsigned int *tbuf, size_t tlen);
+int CharacterValue(std::string_view sv, bool isUTF8);
 // WStringFromUTF8 does the right thing when wchar_t is 2 or 4 bytes so
 // works on both Windows and Unix.
 std::wstring WStringFromUTF8(std::string_view svu8);

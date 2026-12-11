@@ -2094,6 +2094,9 @@ void Editor::InsertCharacter(std::string_view sv, CharacterSource charSource) {
 	if (sv.empty()) {
 		return;
 	}
+
+	const int ch = CharacterValue(sv, pdoc->dbcsCodePage == CpUtf8);
+
 	FilterSelections();
 	bool wrapOccurred = false;
 	{
@@ -2157,25 +2160,7 @@ void Editor::InsertCharacter(std::string_view sv, CharacterSource charSource) {
 		SetLastXChosen();
 	}
 
-	int ch = static_cast<unsigned char>(sv[0]);
-	if (pdoc->dbcsCodePage != CpUtf8) {
-		if (sv.length() > 1) {
-			// DBCS code page or DBCS font character set.
-			ch = (ch << 8) | static_cast<unsigned char>(sv[1]);
-		}
-	} else {
-		if ((ch < 0xC0) || (1 == sv.length())) {
-			// Handles UTF-8 characters between 0x01 and 0x7F and single byte
-			// characters when not in UTF-8 mode.
-			// Also treats \0 and naked trail bytes 0x80 to 0xBF as valid
-			// characters representing themselves.
-		} else {
-			unsigned int utf32[1] = { 0 };
-			UTF32FromUTF8(sv, utf32, std::size(utf32));
-			ch = utf32[0];
-		}
-	}
-	NotifyChar(ch, charSource);
+	NotifyChar(ch, charSource, sv);
 
 	if (recordingMacro && charSource != CharacterSource::TentativeInput) {
 		std::string copy(sv); // ensure NUL-terminated
@@ -2563,11 +2548,13 @@ void Editor::NotifyGroupCompleted(Document *, void *) noexcept {
 	}
 }
 
-void Editor::NotifyChar(int ch, CharacterSource charSource) {
+void Editor::NotifyChar(int ch, CharacterSource charSource, std::string_view text) {
 	NotificationData scn = {};
 	scn.nmhdr.code = Notification::CharAdded;
 	scn.ch = ch;
 	scn.characterSource = charSource;
+	scn.text = text.data();
+	scn.length = text.length();
 	NotifyParent(scn);
 }
 
@@ -3355,10 +3342,10 @@ void Editor::NewLine() {
 	// selections in response to the characters.
 	for (size_t i = 0; i < countInsertions; i++) {
 		for (const char ch : eol) {
-			NotifyChar(ch, CharacterSource::DirectInput);
+			const std::string txt(1, ch);
+			NotifyChar(ch, CharacterSource::DirectInput, txt);
 			if (recordingMacro) {
-				const char txt[2] = { ch, '\0' };
-				NotifyMacroRecord(Message::ReplaceSel, 0, SPtrFromPtr(txt));
+				NotifyMacroRecord(Message::ReplaceSel, 0, SPtrFromPtr(txt.c_str()));
 			}
 		}
 	}

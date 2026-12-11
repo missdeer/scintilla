@@ -105,10 +105,10 @@ struct NotificationData {
 
 	ModificationFlags modificationType;	/* SCN_MODIFIED */
 	const char *text;
-	/* SCN_MODIFIED, SCN_USERLISTSELECTION, SCN_URIDROPPED, */
+	/* SCN_MODIFIED, SCN_CHARADDED, SCN_USERLISTSELECTION, SCN_URIDROPPED, */
 	/* SCN_AUTOCCOMPLETED, SCN_AUTOCSELECTION, SCN_AUTOCSELECTIONCHANGE */
 
-	Position length;		/* SCN_MODIFIED */
+	Position length;		/* SCN_MODIFIED, SCN_CHARADDED */
 	Position linesAdded;	/* SCN_MODIFIED */
 	Message message;	/* SCN_MACRORECORD */
 	uptr_t wParam;	/* SCN_MACRORECORD */
