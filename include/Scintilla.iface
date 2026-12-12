@@ -110,6 +110,9 @@ fun void InsertText=2003(position pos, string text)
 # Change the text that is being inserted in response to SC_MOD_INSERTCHECK
 fun void ChangeInsertion=2672(position length, string text)
 
+# Stop insertion of a character. Called inside BeforeChar notification.
+fun void CancelChar=2822(,)
+
 # Delete all text in the document.
 fun void ClearAll=2004(,)
 

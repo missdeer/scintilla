@@ -89,6 +89,7 @@ public:
 	void AddStyledText(Position length, const char *c);
 	void InsertText(Position pos, const char *text);
 	void ChangeInsertion(Position length, const char *text);
+	void CancelChar();
 	void ClearAll();
 	void DeleteRange(Position start, Position lengthDelete);
 	void ClearDocumentStyle();

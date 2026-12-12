@@ -2097,7 +2097,11 @@ void Editor::InsertCharacter(std::string_view sv, CharacterSource charSource, Sc
 
 	const int ch = CharacterValue(sv, pdoc->dbcsCodePage == CpUtf8);
 
+	charInsertionCancelled = false;
 	NotifyBeforeChar(ch, charSource, sv, inputCharacters);
+	if (charInsertionCancelled) {
+		return;
+	}
 
 	FilterSelections();
 	bool wrapOccurred = false;
@@ -6727,6 +6731,10 @@ sptr_t Editor::WndProc(Message iMessage, uptr_t wParam, sptr_t lParam) {
 	case Message::ChangeInsertion:
 		PLATFORM_ASSERT(lParam);
 		pdoc->ChangeInsertion(ConstCharPtrFromSPtr(lParam), PositionFromUPtr(wParam));
+		return 0;
+
+	case Message::CancelChar:
+		charInsertionCancelled = true;
 		return 0;
 
 	case Message::AppendText:

@@ -501,6 +501,7 @@
      <a class="message" href="#SCI_APPENDTEXT">SCI_APPENDTEXT(position length, const char *text)</a><br />
      <a class="message" href="#SCI_INSERTTEXT">SCI_INSERTTEXT(position pos, const char *text)</a><br />
      <a class="message" href="#SCI_CHANGEINSERTION">SCI_CHANGEINSERTION(position length, const char *text)</a><br />
+     <a class="message" href="#SCI_CANCELCHAR">SCI_CANCELCHAR</a><br />
      <a class="message" href="#SCI_CLEARALL">SCI_CLEARALL</a><br />
      <a class="message" href="#SCI_DELETERANGE">SCI_DELETERANGE(position start, position lengthDelete)</a><br />
      <a class="message" href="#SCI_CLEARDOCUMENTSTYLE">SCI_CLEARDOCUMENTSTYLE</a><br />
@@ -655,6 +656,10 @@
     <p><b id="SCI_CHANGEINSERTION">SCI_CHANGEINSERTION(position length, const char *text)</b><br />
      This may only be called from a <a class="message" href="#SC_MOD_INSERTCHECK">SC_MOD_INSERTCHECK</a>
      notification handler and will change the text being inserted to that provided.</p>
+
+    <p><b id="SCI_CANCELCHAR">SCI_CANCELCHAR</b><br />
+     Prevent insertion of the typed character. Only effective when called inside a
+     <a class="message" href="#SCN_BEFORECHAR">SCN_BEFORECHAR</a> handler.</p>
 
     <p><b id="SCI_CLEARALL">SCI_CLEARALL</b><br />
      Unless the document is read-only, this deletes all the text.</p>
@@ -9386,6 +9391,9 @@ struct SCNotification {
      This is sent when the user types characters that will be inserted into the text.
      The container can use this to decide to perform some action such as surrounding the
      selection with braces if a brace is typed.
+     If the container action replaces the standard text insertion then the container can call
+     <a class="message" href="#SCI_CANCELCHAR"><code>SCI_CANCELCHAR</code></a>
+     to prevent the insertion of the character.
      The same <code>SCNotification</code> fields are used as
      <a class="seealso" href="#SCN_CHARADDED">SCN_CHARADDED</a>.</p>
 

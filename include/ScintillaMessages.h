@@ -20,6 +20,7 @@ enum class Message {
 	AddStyledText = 2002,
 	InsertText = 2003,
 	ChangeInsertion = 2672,
+	CancelChar = 2822,
 	ClearAll = 2004,
 	DeleteRange = 2645,
 	ClearDocumentStyle = 2005,

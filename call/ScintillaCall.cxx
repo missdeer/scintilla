@@ -175,6 +175,10 @@ void ScintillaCall::ChangeInsertion(Position length, const char *text) {
 	CallString(Message::ChangeInsertion, length, text);
 }
 
+void ScintillaCall::CancelChar() {
+	Call(Message::CancelChar);
+}
+
 void ScintillaCall::ClearAll() {
 	Call(Message::ClearAll);
 }

@@ -286,6 +286,8 @@ protected:	// ScintillaBase subclass needs access to much of Editor
 
 	bool recordingMacro;
 
+	bool charInsertionCancelled = false;
+
 	Scintilla::AutomaticFold foldAutomatic;
 
 	// Wrapping support
