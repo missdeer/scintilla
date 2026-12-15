@@ -35,6 +35,8 @@ using namespace Scintilla::Internal;
 
 namespace {
 
+constexpr size_t colourTableSize = 256;
+
 const char *NextField(const char *s) noexcept {
 	// In case there are leading spaces in the string
 	while (*s == ' ') {
@@ -64,126 +66,13 @@ ColourRGBA ColourFromHex(const char *val) noexcept {
 	return { r, g, b };
 }
 
-}
-
-
-ColourRGBA XPM::ColourFromCode(int ch) const noexcept {
-	return colourCodeTable[ch];
-}
-
-void XPM::FillRun(Surface *surface, int code, int startX, int y, int x) const {
-	if ((code != codeTransparent) && (startX != x)) {
-		const PRectangle rc = PRectangle::FromInts(startX, y, x, y + 1);
-		surface->FillRectangle(rc, ColourFromCode(code));
-	}
-}
-
-XPM::XPM(const char *textForm) {
-	Init(textForm);
-}
-
-XPM::XPM(const char *const *linesForm) {
-	Init(linesForm);
-}
-
-void XPM::Init(const char *textForm) {
-	// Test done is two parts to avoid possibility of overstepping the memory
-	// if memcmp implemented strangely. Must be 4 bytes at least at destination.
-	constexpr size_t lengthXPMMarker = 9;
-	if ((0 == memcmp(textForm, "/* X", 4)) && (0 == memcmp(textForm, "/* XPM */", lengthXPMMarker))) {
-		// Build the lines form out of the text form
-		std::vector<const char *> linesForm = LinesFormFromTextForm(textForm);
-		if (!linesForm.empty()) {
-			Init(linesForm.data());
-		}
-	} else {
-		// It is really in line form
-		Init(reinterpret_cast<const char * const *>(textForm));
-	}
-}
-
-void XPM::Init(const char *const *linesForm) {
-	height = 1;
-	width = 1;
-	nColours = 1;
-	pixels.clear();
-	codeTransparent = ' ';
-	if (!linesForm)
-		return;
-
-	std::fill(colourCodeTable, std::end(colourCodeTable), black);
-	const char *line0 = linesForm[0];
-	width = atoi(line0);
-	line0 = NextField(line0);
-	height = atoi(line0);
-	pixels.resize(width*height);
-	line0 = NextField(line0);
-	nColours = atoi(line0);
-	line0 = NextField(line0);
-	if (atoi(line0) != 1) {
-		// Only one char per pixel is supported
-		return;
-	}
-
-	for (int c=0; c<nColours; c++) {
-		const char *colourDef = linesForm[c+1];
-		const char code = colourDef[0];
-		colourDef += 4;
-		ColourRGBA colour(0, 0, 0, 0);
-		if (*colourDef == '#') {
-			colour = ColourFromHex(colourDef+1);
-		} else {
-			codeTransparent = code;
-		}
-		colourCodeTable[static_cast<unsigned char>(code)] = colour;
-	}
-
-	for (ptrdiff_t y=0; y<height; y++) {
-		const char *lform = linesForm[y+nColours+1];
-		const size_t len = MeasureLength(lform);
-		for (size_t x = 0; x<len; x++)
-			pixels[(y * width) + x] = lform[x];
-	}
-}
-
-void XPM::Draw(Surface *surface, const PRectangle &rc) {
-	if (pixels.empty()) {
-		return;
-	}
-	// Centre the pixmap
-	const int startY = static_cast<int>(rc.top + ((rc.Height() - height) / 2));
-	const int startX = static_cast<int>(rc.left + ((rc.Width() - width) / 2));
-	for (int y=0; y<height; y++) {
-		int prevCode = 0;
-		int xStartRun = 0;
-		for (int x=0; x<width; x++) {
-			const int code = pixels[(y * width) + x];
-			if (code != prevCode) {
-				FillRun(surface, prevCode, startX + xStartRun, startY + y, startX + x);
-				xStartRun = x;
-				prevCode = code;
-			}
-		}
-		FillRun(surface, prevCode, startX + xStartRun, startY + y, startX + width);
-	}
-}
-
-ColourRGBA XPM::PixelAt(int x, int y) const noexcept {
-	if (pixels.empty() || (x < 0) || (x >= width) || (y < 0) || (y >= height)) {
-		// Out of bounds -> transparent black
-		return {0, 0, 0, 0};
-	}
-	const int code = pixels[(y * width) + x];
-	return ColourFromCode(code);
-}
-
-std::vector<const char *> XPM::LinesFormFromTextForm(const char *textForm) {
+std::vector<const char *> LinesFormFromTextForm(const char *textForm) {
 	// Build the lines form out of the text form
 	std::vector<const char *> linesForm;
 	int countQuotes = 0;
-	int strings=1;
-	int j=0;
-	for (; countQuotes < (2*strings) && textForm[j] != '\0'; j++) {
+	int strings = 1;
+	int j = 0;
+	for (; countQuotes < (2 * strings) && textForm[j] != '\0'; j++) {
 		if (textForm[j] == '\"') {
 			if (countQuotes == 0) {
 				// First field: width, height, number of colours, chars per pixel
@@ -210,6 +99,122 @@ std::vector<const char *> XPM::LinesFormFromTextForm(const char *textForm) {
 		linesForm.clear();
 	}
 	return linesForm;
+}
+
+}
+
+
+ColourRGBA XPM::ColourFromCode(int ch) const noexcept {
+	return colourCodeTable[ch];
+}
+
+void XPM::FillRun(Surface *surface, int code, int startX, int y, int x) const {
+	if ((code != codeTransparent) && (startX != x)) {
+		const PRectangle rc = PRectangle::FromInts(startX, y, x, y + 1);
+		surface->FillRectangle(rc, ColourFromCode(code));
+	}
+}
+
+XPM::XPM(const char *textForm) : colourCodeTable(colourTableSize) {
+	Init(textForm);
+}
+
+XPM::XPM(const char *const *linesForm) : colourCodeTable(colourTableSize) {
+	InitializeFromLines(linesForm);
+}
+
+void XPM::Init(const char *textForm) {
+	// Test done is two parts to avoid possibility of overstepping the memory
+	// if memcmp implemented strangely. Must be 4 bytes at least at destination.
+	constexpr size_t lengthXPMMarker = 9;
+	if ((0 == memcmp(textForm, "/* X", 4)) && (0 == memcmp(textForm, "/* XPM */", lengthXPMMarker))) {
+		// Build the lines form out of the text form
+		std::vector<const char *> linesForm = LinesFormFromTextForm(textForm);
+		if (!linesForm.empty()) {
+			InitializeFromLines(linesForm.data());
+		}
+	} else {
+		// It is really in line form
+		InitializeFromLines(reinterpret_cast<const char * const *>(textForm));
+	}
+}
+
+void XPM::InitializeFromLines(const char *const *linesForm) {
+	height = 1;
+	width = 1;
+	nColours = 1;
+	pixels.clear();
+	codeTransparent = ' ';
+	if (!linesForm)
+		return;
+
+	std::ranges::fill(colourCodeTable, black);
+	const char *line0 = linesForm[0];
+	width = atoi(line0);
+	line0 = NextField(line0);
+	height = atoi(line0);
+	const size_t w = width;
+	pixels.resize(w*height);
+	line0 = NextField(line0);
+	nColours = atoi(line0);
+	line0 = NextField(line0);
+	if (atoi(line0) != 1) {
+		// Only one char per pixel is supported
+		return;
+	}
+
+	for (int c=0; c<nColours; c++) {
+		const char *colourDef = linesForm[c+1];
+		const unsigned char code = colourDef[0];
+		colourDef += 4;
+		ColourRGBA colour(0, 0, 0, 0);
+		if (*colourDef == '#') {
+			colour = ColourFromHex(colourDef+1);
+		} else {
+			codeTransparent = code;
+		}
+		colourCodeTable[code] = colour;
+	}
+
+	for (ptrdiff_t y=0; y<height; y++) {
+		const char *lform = linesForm[y+nColours+1];
+		const size_t len = MeasureLength(lform);
+		for (size_t x = 0; x<len; x++)
+			pixels[(y * width) + x] = lform[x];
+	}
+}
+
+void XPM::Draw(Surface *surface, const PRectangle &rc) {
+	if (pixels.empty()) {
+		return;
+	}
+	// Centre the pixmap
+	const int startY = static_cast<int>(rc.top + ((rc.Height() - height) / 2));
+	const int startX = static_cast<int>(rc.left + ((rc.Width() - width) / 2));
+	for (int y=0; y<height; y++) {
+		int prevCode = 0;
+		int xStartRun = 0;
+		for (int x=0; x<width; x++) {
+			const size_t w = width;
+			const int code = pixels[(y * w) + x];
+			if (code != prevCode) {
+				FillRun(surface, prevCode, startX + xStartRun, startY + y, startX + x);
+				xStartRun = x;
+				prevCode = code;
+			}
+		}
+		FillRun(surface, prevCode, startX + xStartRun, startY + y, startX + width);
+	}
+}
+
+ColourRGBA XPM::PixelAt(int x, int y) const noexcept {
+	if (pixels.empty() || (x < 0) || (x >= width) || (y < 0) || (y >= height)) {
+		// Out of bounds -> transparent black
+		return {0, 0, 0, 0};
+	}
+	const size_t w = width;
+	const int code = pixels[(y * w) + x];
+	return ColourFromCode(code);
 }
 
 RGBAImage::RGBAImage(int width_, int height_, float scale_, const unsigned char *pixels_) :
@@ -250,7 +255,8 @@ const unsigned char *RGBAImage::Pixels() const noexcept {
 }
 
 void RGBAImage::SetPixel(int x, int y, ColourRGBA colour) noexcept {
-	unsigned char *pixel = pixelBytes.data() + (((y * width) + x) * 4);
+	const size_t w = width;
+	unsigned char *pixel = pixelBytes.data() + (((y * w) + x) * 4);
 	// RGBA
 	pixel[0] = colour.GetRed();
 	pixel[1] = colour.GetGreen();

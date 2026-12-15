@@ -86,11 +86,6 @@ void LineMarker::SetXPM(const char *textForm) {
 	markType = MarkerSymbol::Pixmap;
 }
 
-void LineMarker::SetXPM(const char *const *linesForm) {
-	pxpm = std::make_unique<XPM>(linesForm);
-	markType = MarkerSymbol::Pixmap;
-}
-
 void LineMarker::SetRGBAImage(Point sizeRGBAImage, float scale, const unsigned char *pixelsRGBAImage) {
 	image = std::make_unique<RGBAImage>(static_cast<int>(sizeRGBAImage.x), static_cast<int>(sizeRGBAImage.y), scale, pixelsRGBAImage);
 	markType = MarkerSymbol::RgbaImage;

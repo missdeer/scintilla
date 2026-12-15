@@ -14,27 +14,25 @@ namespace Scintilla::Internal {
  * Hold a pixmap in XPM format.
  */
 class XPM {
-	static constexpr size_t colourTableSize = 256;
 	int height=1;
 	int width=1;
 	int nColours=1;
 	std::vector<unsigned char> pixels;
-	ColourRGBA colourCodeTable[colourTableSize];
+	std::vector<ColourRGBA> colourCodeTable;
 	char codeTransparent=' ';
 	[[nodiscard]] ColourRGBA ColourFromCode(int ch) const noexcept;
 	void FillRun(Surface *surface, int code, int startX, int y, int x) const;
 public:
 	explicit XPM(const char *textForm);
 	explicit XPM(const char *const *linesForm);
-	void Init(const char *textForm);
-	void Init(const char *const *linesForm);
 	/// Decompose image into runs and use FillRectangle for each run
 	void Draw(Surface *surface, const PRectangle &rc);
 	[[nodiscard]] int GetHeight() const noexcept { return height; }
 	[[nodiscard]] int GetWidth() const noexcept { return width; }
 	[[nodiscard]] ColourRGBA PixelAt(int x, int y) const noexcept;
 private:
-	static std::vector<const char *>LinesFormFromTextForm(const char *textForm);
+	void Init(const char *textForm);
+	void InitializeFromLines(const char *const *linesForm);
 };
 
 /**
