@@ -84,6 +84,7 @@ class DecorationList : public IDecorationList {
 	int currentValue;
 	Decoration<POS> *current;	// Non-owning. Cached so FillRange doesn't have to search for each call.
 	Sci::Position lengthDocument;
+	using ADecoration = std::unique_ptr<Decoration<POS>>;
 	// Ordered by indicator
 	std::vector<std::unique_ptr<Decoration<POS>>> decorationList;
 	std::vector<const IDecoration*> decorationView;	// Read-only view of decorationList
@@ -92,7 +93,7 @@ class DecorationList : public IDecorationList {
 	Decoration<POS> *DecorationFromIndicator(int indicator) noexcept;
 	Decoration<POS> *Create(int indicator, Sci::Position length);
 	void Delete(int indicator);
-	void DeleteAnyEmpty();
+	bool DeleteAnyEmpty();
 	void SetView();
 
 	// pos_cast(): cast Sci::Position to either 32-bit or 64-bit value
@@ -172,10 +173,9 @@ Decoration<POS> *DecorationList<POS>::Create(int indicator, Sci::Position length
 
 template <typename POS>
 void DecorationList<POS>::Delete(int indicator) {
-	decorationList.erase(std::remove_if(decorationList.begin(), decorationList.end(),
-		[indicator](const std::unique_ptr<Decoration<POS>> &deco) noexcept {
+	std::erase_if(decorationList, [indicator](const ADecoration &deco) noexcept {
 		return deco->Indicator() == indicator;
-	}), decorationList.end());
+	});
 	current = nullptr;
 	SetView();
 }
@@ -227,8 +227,7 @@ void DecorationList<POS>::DeleteRange(Sci::Position position, Sci::Position dele
 	for (const std::unique_ptr<Decoration<POS>> &deco : decorationList) {
 		deco->rs.DeleteRange(pos_cast(position), pos_cast(deleteLength));
 	}
-	DeleteAnyEmpty();
-	if (decorationList.size() != decorationView.size()) {
+	if (DeleteAnyEmpty()) {
 		// One or more empty decorations deleted so update view.
 		current = nullptr;
 		SetView();
@@ -237,24 +236,23 @@ void DecorationList<POS>::DeleteRange(Sci::Position position, Sci::Position dele
 
 template <typename POS>
 void DecorationList<POS>::DeleteLexerDecorations() {
-	decorationList.erase(std::remove_if(decorationList.begin(), decorationList.end(),
-		[](const std::unique_ptr<Decoration<POS>> &deco) noexcept {
+	std::erase_if(decorationList, [](const ADecoration &deco) noexcept {
 		return deco->Indicator() < static_cast<int>(Scintilla::IndicatorNumbers::Container);
-	}), decorationList.end());
+	});
 	current = nullptr;
 	SetView();
 }
 
 template <typename POS>
-void DecorationList<POS>::DeleteAnyEmpty() {
+bool DecorationList<POS>::DeleteAnyEmpty() {
 	if (lengthDocument == 0) {
 		decorationList.clear();
-	} else {
-		decorationList.erase(std::remove_if(decorationList.begin(), decorationList.end(),
-			[](const std::unique_ptr<Decoration<POS>> &deco) noexcept {
-			return deco->Empty();
-		}), decorationList.end());
+		return true;
 	}
+	const size_t deletions = std::erase_if(decorationList, [](const ADecoration &deco) noexcept {
+		return deco->Empty();
+	});
+	return deletions > 0;
 }
 
 template <typename POS>
