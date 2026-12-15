@@ -990,22 +990,22 @@ CharacterExtracted Document::CharacterAfter(Sci::Position position) const noexce
 	const unsigned char leadByte = cb.UCharAt(position);
 	if (!dbcsCodePage || UTF8IsAscii(leadByte)) {
 		// Common case: ASCII character
-		return CharacterExtracted(leadByte, 1);
+		return {leadByte, 1};
 	}
 	if (CpUtf8 == dbcsCodePage) {
-		const int widthCharBytes = UTF8BytesOfLead[leadByte];
+		const unsigned int widthCharBytes = UTF8BytesOfLead[leadByte];
 		CharBytes charBytes { leadByte };
-		for (int b = 1; b<widthCharBytes; b++)
+		for (unsigned int b = 1; b<widthCharBytes; b++)
 			charBytes[b] = cb.UCharAt(position + b);
-		return CharacterExtracted(charBytes.data(), widthCharBytes);
+		return {charBytes.data(), widthCharBytes};
 	}
 	if (IsDBCSLeadByteNoExcept(leadByte)) {
 		const unsigned char trailByte = cb.UCharAt(position + 1);
 		if (IsDBCSTrailByteNoExcept(trailByte)) {
-			return CharacterExtracted::DBCS(leadByte, trailByte);
+			return {leadByte, trailByte};
 		}
 	}
-	return CharacterExtracted(leadByte, 1);
+	return {leadByte, 1};
 }
 
 CharacterExtracted Document::CharacterBefore(Sci::Position position) const noexcept {
@@ -1014,11 +1014,11 @@ CharacterExtracted Document::CharacterBefore(Sci::Position position) const noexc
 	}
 	const unsigned char previousByte = cb.UCharAt(position - 1);
 	if (0 == dbcsCodePage) {
-		return CharacterExtracted(previousByte, 1);
+		return {previousByte, 1};
 	}
 	if (CpUtf8 == dbcsCodePage) {
 		if (UTF8IsAscii(previousByte)) {
-			return CharacterExtracted(previousByte, 1);
+			return {previousByte, 1};
 		}
 		position--;
 		// If previousByte is not a trail byte then its invalid
@@ -1027,11 +1027,11 @@ CharacterExtracted Document::CharacterBefore(Sci::Position position) const noexc
 			Sci::Position startUTF = position;
 			Sci::Position endUTF = position;
 			if (InGoodUTF8(position, startUTF, endUTF)) {
-				const Sci::Position widthCharBytes = endUTF - startUTF;
+				const unsigned int widthCharBytes = static_cast<unsigned int>(endUTF - startUTF);
 				CharBytes charBytes {};
-				for (Sci::Position b = 0; b<widthCharBytes; b++)
+				for (unsigned int b = 0; b<widthCharBytes; b++)
 					charBytes[b] = cb.UCharAt(startUTF + b);
-				return CharacterExtracted(charBytes.data(), widthCharBytes);
+				return {charBytes.data(), widthCharBytes};
 			}
 			// Else invalid UTF-8 so return position of isolated trail byte
 		}
@@ -2301,13 +2301,13 @@ CharacterExtracted Document::ExtractCharacter(Sci::Position position) const noex
 	const unsigned char leadByte = cb.UCharAt(position);
 	if (UTF8IsAscii(leadByte)) {
 		// Common case: ASCII character
-		return CharacterExtracted(leadByte, 1);
+		return {leadByte, 1};
 	}
-	const int widthCharBytes = UTF8BytesOfLead[leadByte];
+	const unsigned int widthCharBytes = UTF8BytesOfLead[leadByte];
 	CharBytes charBytes { leadByte };
-	for (int b=1; b<widthCharBytes; b++)
+	for (unsigned int b=1; b<widthCharBytes; b++)
 		charBytes[b] = cb.UCharAt(position + b);
-	return CharacterExtracted(charBytes.data(), widthCharBytes);
+	return {charBytes.data(), widthCharBytes};
 }
 
 namespace {

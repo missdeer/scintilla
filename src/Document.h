@@ -321,7 +321,8 @@ struct CharacterExtracted {
 
 	// For DBCS characters turn 2 bytes into an int
 	static CharacterExtracted DBCS(unsigned char lead, unsigned char trail) noexcept {
-		return CharacterExtracted((lead << 8) | trail, 2);
+		const unsigned int value = (lead << 8) | trail;
+		return {value, 2};
 	}
 };
 

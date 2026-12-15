@@ -241,7 +241,7 @@ using namespace Scintilla::Internal;
  */
 #define BITIND  07
 
-#define badpat(x)	(*nfa = END, x)
+#define badpat(x)	(nfa[0] = END, x)
 
 /*
  * Character classification table for word boundary operators BOW
@@ -394,15 +394,14 @@ const char *RESearch::Compile(const char *pattern, Sci::Position length, bool ca
 	if (!pattern || !length) {
 		if (sta)
 			return nullptr;
-		else
-			return badpat("No previous regular expression");
+		return badpat("No previous regular expression");
 	}
 
 	bittab.fill(0);
 	nfa[0] = END;
 
-	char *mp=nfa;          /* nfa pointer       */
-	char *sp=nfa;          /* another saved pointer */
+	char *mp=nfa.data();          /* nfa pointer       */
+	char *sp=nfa.data();          /* another saved pointer */
 	const char * const mpMax = mp + MAXNFA - BITBLK - 10;
 
 	int tagstk[MAXTAG]{};  /* subpat tag stack */
@@ -475,21 +474,20 @@ const char *RESearch::Compile(const char *pattern, Sci::Position length, bool ca
 							if (c2 == '\\') {
 								if (!p[1]) {	// End of RE
 									return badpat("Missing ]");
+								}
+								i++;
+								p++;
+								int incr = 0;
+								c2 = GetBackslashExpression(p, incr);
+								i += incr;
+								p += incr;
+								if (c2 >= 0) {
+									// Convention: \c (c is any char) is case sensitive, whatever the option
+									ChSet(static_cast<unsigned char>(c2));
+									prevChar = c2;
 								} else {
-									i++;
-									p++;
-									int incr = 0;
-									c2 = GetBackslashExpression(p, incr);
-									i += incr;
-									p += incr;
-									if (c2 >= 0) {
-										// Convention: \c (c is any char) is case sensitive, whatever the option
-										ChSet(static_cast<unsigned char>(c2));
-										prevChar = c2;
-									} else {
-										// bittab is already changed
-										prevChar = -1;
-									}
+									// bittab is already changed
+									prevChar = -1;
 								}
 							}
 							if (prevChar < 0) {
@@ -715,7 +713,7 @@ const char *RESearch::Compile(const char *pattern, Sci::Position length, bool ca
  */
 int RESearch::Execute(const CharacterIndexer &ci, Sci::Position lp, Sci::Position endp) {
 	Sci::Position ep = NOTFOUND;
-	const char * const ap = nfa;
+	const char * const ap = nfa.data();
 
 	failure = 0;
 

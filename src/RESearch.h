@@ -13,8 +13,8 @@ namespace Scintilla::Internal {
 
 class CharacterIndexer {
 public:
-	virtual char CharAt(Sci::Position index) const=0;
-	virtual Sci::Position MovePositionOutsideChar(Sci::Position pos, [[maybe_unused]] Sci::Position moveDir) const noexcept=0;
+	[[nodiscard]] virtual char CharAt(Sci::Position index) const=0;
+	[[nodiscard]] virtual Sci::Position MovePositionOutsideChar(Sci::Position pos, [[maybe_unused]] Sci::Position moveDir) const noexcept=0;
 };
 
 class RESearch {
@@ -55,12 +55,12 @@ private:
 	// positions to match line start and line end
 	Sci::Position lineStartPos;
 	Sci::Position lineEndPos;
-	char nfa[MAXNFA];    /* automaton */
+	std::array<char, MAXNFA> nfa;    /* automaton */
 	int sta;
 	int failure;
 	std::array<unsigned char, BITBLK> bittab {}; /* bit table for CCL pre-set bits */
 	CharClassify *charClass;
-	bool iswordc(unsigned char x) const noexcept {
+	[[nodiscard]] bool iswordc(unsigned char x) const noexcept {
 		return charClass->IsWord(x);
 	}
 };
