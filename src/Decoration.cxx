@@ -49,22 +49,22 @@ public:
 	explicit Decoration(int indicator_) : indicator(indicator_) {
 	}
 
-	bool Empty() const noexcept override {
+	[[nodiscard]] bool Empty() const noexcept override {
 		return (rs.Runs() == 1) && (rs.AllSameAs(0));
 	}
-	int Indicator() const noexcept override {
+	[[nodiscard]] int Indicator() const noexcept override {
 		return indicator;
 	}
-	Sci::Position Length() const noexcept override {
+	[[nodiscard]] Sci::Position Length() const noexcept override {
 		return rs.Length();
 	}
-	int ValueAt(Sci::Position position) const noexcept override {
+	[[nodiscard]] int ValueAt(Sci::Position position) const noexcept override {
 		return rs.ValueAt(pos_cast(position));
 	}
-	Sci::Position StartRun(Sci::Position position) const noexcept override {
+	[[nodiscard]] Sci::Position StartRun(Sci::Position position) const noexcept override {
 		return rs.StartRun(pos_cast(position));
 	}
-	Sci::Position EndRun(Sci::Position position) const noexcept override {
+	[[nodiscard]] Sci::Position EndRun(Sci::Position position) const noexcept override {
 		return rs.EndRun(pos_cast(position));
 	}
 	void SetValueAt(Sci::Position position, int value) override {
@@ -73,22 +73,22 @@ public:
 	void InsertSpace(Sci::Position position, Sci::Position insertLength) override {
 		rs.InsertSpace(pos_cast(position), pos_cast(insertLength));
 	}
-	Sci::Position Runs() const noexcept override {
+	[[nodiscard]] Sci::Position Runs() const noexcept override {
 		return rs.Runs();
 	}
 };
 
 template <typename POS>
 class DecorationList : public IDecorationList {
-	int currentIndicator;
-	int currentValue;
-	Decoration<POS> *current;	// Non-owning. Cached so FillRange doesn't have to search for each call.
-	Sci::Position lengthDocument;
+	int currentIndicator = 0;
+	int currentValue = 1;
+	Decoration<POS> *current = nullptr;	// Non-owning. Cached so FillRange doesn't have to search for each call.
+	Sci::Position lengthDocument = 0;
 	using ADecoration = std::unique_ptr<Decoration<POS>>;
 	// Ordered by indicator
 	std::vector<std::unique_ptr<Decoration<POS>>> decorationList;
 	std::vector<const IDecoration*> decorationView;	// Read-only view of decorationList
-	bool clickNotified;
+	bool clickNotified = false;
 
 	Decoration<POS> *DecorationFromIndicator(int indicator) noexcept;
 	Decoration<POS> *Create(int indicator, Sci::Position length);
@@ -106,30 +106,30 @@ public:
 
 	DecorationList();
 
-	const std::vector<const IDecoration*> &View() const noexcept override {
+	[[nodiscard]] const std::vector<const IDecoration*> &View() const noexcept override {
 		return decorationView;
 	}
 
 	void SetCurrentIndicator(int indicator) noexcept override;
-	int GetCurrentIndicator() const noexcept override { return currentIndicator; }
+	[[nodiscard]] int GetCurrentIndicator() const noexcept override { return currentIndicator; }
 
 	void SetCurrentValue(int value) noexcept override;
-	int GetCurrentValue() const noexcept override { return currentValue; }
+	[[nodiscard]] int GetCurrentValue() const noexcept override { return currentValue; }
 
 	// Returns changed=true if some values may have changed
-	FillResult<Sci::Position> FillRange(Sci::Position position, int value, Sci::Position fillLength) override;
+	[[nodiscard]] FillResult<Sci::Position> FillRange(Sci::Position position, int value, Sci::Position fillLength) override;
 
 	void InsertSpace(Sci::Position position, Sci::Position insertLength) override;
 	void DeleteRange(Sci::Position position, Sci::Position deleteLength) override;
 
 	void DeleteLexerDecorations() override;
 
-	int AllOnFor(Sci::Position position) const noexcept override;
-	int ValueAt(int indicator, Sci::Position position) noexcept override;
-	Sci::Position Start(int indicator, Sci::Position position) noexcept override;
-	Sci::Position End(int indicator, Sci::Position position) noexcept override;
+	[[nodiscard]] int AllOnFor(Sci::Position position) const noexcept override;
+	[[nodiscard]] int ValueAt(int indicator, Sci::Position position) noexcept override;
+	[[nodiscard]] Sci::Position Start(int indicator, Sci::Position position) noexcept override;
+	[[nodiscard]] Sci::Position End(int indicator, Sci::Position position) noexcept override;
 
-	bool ClickNotified() const noexcept override {
+	[[nodiscard]] bool ClickNotified() const noexcept override {
 		return clickNotified;
 	}
 	void SetClickNotified(bool notified) noexcept override {
@@ -138,9 +138,7 @@ public:
 };
 
 template <typename POS>
-DecorationList<POS>::DecorationList() : currentIndicator(0), currentValue(1), current(nullptr),
-	lengthDocument(0), clickNotified(false) {
-}
+DecorationList<POS>::DecorationList() = default;
 
 template <typename POS>
 Decoration<POS> *DecorationList<POS>::DecorationFromIndicator(int indicator) noexcept {
@@ -310,15 +308,13 @@ namespace Scintilla::Internal {
 std::unique_ptr<IDecoration> DecorationCreate(bool largeDocument, int indicator) {
 	if (largeDocument)
 		return std::make_unique<Decoration<Sci::Position>>(indicator);
-	else
-		return std::make_unique<Decoration<int>>(indicator);
+	return std::make_unique<Decoration<int>>(indicator);
 }
 
 std::unique_ptr<IDecorationList> DecorationListCreate(bool largeDocument) {
 	if (largeDocument)
 		return std::make_unique<DecorationList<Sci::Position>>();
-	else
-		return std::make_unique<DecorationList<int>>();
+	return std::make_unique<DecorationList<int>>();
 }
 
 }
