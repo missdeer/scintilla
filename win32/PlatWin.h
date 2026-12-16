@@ -115,7 +115,7 @@ struct FontWin : public Font {
 // Buffer to hold strings and string position arrays without always allocating on heap.
 // May sometimes have string too long to allocate on stack. So use a fixed stack-allocated buffer
 // when less than safe size otherwise allocate on heap and free automatically.
-template<typename T, int lengthStandard>
+template<typename T, size_t lengthStandard>
 class VarBuffer {
 	T bufferStandard[lengthStandard];
 public:
@@ -141,7 +141,7 @@ public:
 	}
 };
 
-constexpr int stackBufferLength = 400;
+constexpr size_t stackBufferLength = 400;
 class TextWide : public VarBuffer<wchar_t, stackBufferLength> {
 public:
 	int tlen;	// Using int instead of size_t as most Win32 APIs take int.
