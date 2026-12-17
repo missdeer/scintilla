@@ -46,6 +46,11 @@ constexpr ColourRGBA colourBackground(white);
 
 constexpr ColourRGBA silver(0xc0, 0xc0, 0xc0);
 
+constexpr ColourRGBA darkBlue(0, 0, 0x80);
+
+constexpr int insetX = 5; // text inset in x from calltip border
+constexpr int widthArrowDefault = 14;
+
 }
 
 CallTip::CallTip() noexcept {
@@ -60,15 +65,14 @@ CallTip::CallTip() noexcept {
 	above = false;
 	useStyleCallTip = false;    // for backwards compatibility
 
-	insetX = 5;
-	widthArrow = 14;
+	widthArrow = widthArrowDefault;
 	borderHeight = 2; // Extra line for border and an empty line at top and bottom.
 	verticalOffset = 1;
 
 	colourBG = colourBackground;
 	colourUnSel = colourTextAndArrow;
 
-	colourSel = ColourRGBA(0, 0, 0x80);
+	colourSel = darkBlue;
 	colourShade = black;
 	colourLight = silver;
 	codePage = 0;
@@ -288,7 +292,7 @@ PRectangle CallTip::CallTipStart(Sci::Position pos, Point pt, int textHeight, co
 	font = font_;
 	// Look for multiple lines in the text
 	// Only support \n here - simply means container must avoid \r!
-	const int numLines = 1 + static_cast<int>(std::count(val.begin(), val.end(), '\n'));
+	const int numLines = 1 + static_cast<int>(std::ranges::count(val, '\n'));
 	rectUp = PRectangle(0,0,0,0);
 	rectDown = PRectangle(0,0,0,0);
 	offsetMain = insetX;            // changed to right edge of any arrows

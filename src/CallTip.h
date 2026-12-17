@@ -11,12 +11,13 @@
 namespace Scintilla::Internal {
 
 struct Chunk {
-	size_t start;
-	size_t end;
-	constexpr Chunk(size_t start_=0, size_t end_=0) noexcept : start(start_), end(end_) {
+	size_t start = 0;
+	size_t end = 0;
+	constexpr Chunk() noexcept = default;
+	constexpr Chunk(size_t start_, size_t end_) noexcept : start(start_), end(end_) {
 		assert(start <= end);
 	}
-	size_t Length() const noexcept;
+	[[nodiscard]] size_t Length() const noexcept;
 };
 
 /**
@@ -36,8 +37,8 @@ class CallTip {
 	int DrawChunk(Surface *surface, int x, std::string_view sv,
 		int ytext, PRectangle rcClient, bool asHighlight, bool draw);
 	int PaintContents(Surface *surfaceWindow, bool draw);
-	bool IsTabCharacter(char ch) const noexcept;
-	int NextTabPos(int x) const noexcept;
+	[[nodiscard]] bool IsTabCharacter(char ch) const noexcept;
+	[[nodiscard]] int NextTabPos(int x) const noexcept;
 
 public:
 	Window wCallTip;
@@ -52,7 +53,6 @@ public:
 	int codePage;
 	int clickPlace;
 
-	int insetX; // text inset in x from calltip border
 	int widthArrow;
 	int borderHeight;
 	int verticalOffset; // pixel offset up or down of the calltip with respect to the line
@@ -86,7 +86,7 @@ public:
 	void SetPosition(bool aboveText) noexcept;
 
 	/// Used to determine which STYLE_xxxx to use for call tip information
-	bool UseStyleCallTip() const noexcept;
+	[[nodiscard]] bool UseStyleCallTip() const noexcept;
 
 	// Modify foreground and background colours
 	void SetForeBack(ColourRGBA fore, ColourRGBA back) noexcept;
