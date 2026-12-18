@@ -33,13 +33,15 @@ bool IsDBCSValidSingleByte(int codePage, int ch) noexcept;
 constexpr uint16_t DBCSIndex(char ch1, char ch2) noexcept {
 	const unsigned char uch1 = ch1 & 0x7F;
 	const unsigned char uch2 = ch2;
-	return (uch1 << 8) | uch2;
+	constexpr int highByteShift = 8;
+	return (uch1 << highByteShift) | uch2;
 }
 
 struct DBCSPair {
 	char chars[2]{};
 };
-using FoldMap = std::array<DBCSPair, 0x8000>;
+constexpr size_t MaxDBCSPairs = 0x8000;
+using FoldMap = std::array<DBCSPair, MaxDBCSPairs>;
 
 FoldMap *DBCSCreateFoldMap(int codePage);
 const FoldMap *DBCSGetFoldMap(int codePage);
