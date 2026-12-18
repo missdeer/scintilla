@@ -616,6 +616,12 @@
 	Add SCI_CANCELCHAR to cancel addition of a character when it is completely handled in SCN_BEFORECHAR.
 	<a href="https://sourceforge.net/p/scintilla/feature-requests/1527/">Feature #1527</a>.
 	</li>
+	<li>
+	Stabilize wrapping on platforms that use integer coordinates like Windows GDI.
+	Text could wiggle back and forth a pixel during
+	typing and less commonly move words between lines.
+	<a href="https://github.com/notepad-plus-plus/notepad-plus-plus/issues/18785">Notepad++ Issue #18785</a>.
+	</li>
     </ul>
     <h3>
        <a href="https://www.scintilla.org/scintilla570.zip">Release 5.7.0</a>

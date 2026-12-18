@@ -106,7 +106,12 @@ XWidth *XPositions::PositionsFor(int index) const noexcept {
 }
 
 XYPOSITION XPositions::GetPosition(Sci::Position index) const noexcept {
-	return positions[index] + (characterWidthMean * static_cast<XYPOSITION>(index));
+	const XYPOSITION x = positions[index] + (characterWidthMean * static_cast<XYPOSITION>(index));
+	// A position just above an integer by less than epsilonFloor will be moved to exactly that integer.
+	// This recovers integers put into the positions that have lost precision.
+	constexpr XYPOSITION epsilonFloor = 0.00005f;
+	const XYPOSITION floored = floor(x);
+	return ((x - epsilonFloor) >= floored) ? x : floored;
 }
 
 XYPOSITION XPositions::GetWidth(Sci::Position end, Sci::Position start) const noexcept {
