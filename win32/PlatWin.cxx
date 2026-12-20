@@ -19,6 +19,7 @@
 #include <compare>
 #include <string_view>
 #include <vector>
+#include <array>
 #include <map>
 #include <optional>
 #include <algorithm>
@@ -390,16 +391,43 @@ void Window::InvalidateRectangle(PRectangle rc) {
 
 namespace {
 
-std::optional<DWORD> RegGetDWORD(HKEY hKey, LPCWSTR valueName) noexcept {
-	DWORD value = 0;
-	DWORD type = REG_NONE;
-	DWORD size = sizeof(DWORD);
-	const LSTATUS status = ::RegQueryValueExW(hKey, valueName, nullptr, &type, reinterpret_cast<LPBYTE>(&value), &size);
-	if (status == ERROR_SUCCESS && type == REG_DWORD) {
-		return value;
+struct RegKeyCloser {
+	using pointer = HKEY;
+	// Called by unique_ptr to close the key
+	void operator()(HKEY hKey) noexcept {
+		if (hKey) {
+			::RegCloseKey(hKey);
+		}
 	}
-	return {};
-}
+};
+
+using RegKeyHolder = std::unique_ptr<HKEY, RegKeyCloser>;
+
+struct RegKey {
+	RegKeyHolder hKey;
+	LSTATUS status = 0;
+	RegKey(HKEY hKeyParent, LPCWSTR lpSubKey) noexcept {
+		HKEY hkeyReturn {};
+		status = ::RegOpenKeyExW(hKeyParent, lpSubKey, 0, KEY_QUERY_VALUE, &hkeyReturn);
+		if (status == ERROR_SUCCESS) {
+			hKey.reset(hkeyReturn);
+		}
+	}
+	[[nodiscard]] explicit operator bool() const noexcept {
+		return static_cast<bool>(hKey);
+	}
+	[[nodiscard]] std::optional<DWORD> GetDWORD(LPCWSTR valueName) const noexcept {
+		DWORD value = 0;
+		DWORD type = REG_NONE;
+		DWORD size = sizeof(DWORD);
+		const LSTATUS statusQuery = ::RegQueryValueExW(
+			hKey.get(), valueName, nullptr, &type, reinterpret_cast<LPBYTE>(&value), &size);
+		if (statusQuery == ERROR_SUCCESS && type == REG_DWORD) {
+			return value;
+		}
+		return {};
+	}
+};
 
 class CursorHelper {
 	GDIBitMap bm;
@@ -473,7 +501,7 @@ public:
 
 		// Draw something on the bitmap section.
 		constexpr size_t nPoints = std::size(arrow);
-		D2D1_POINT_2F points[nPoints]{};
+		std::array<D2D1_POINT_2F, nPoints> points{};
 		for (size_t i = 0; i < nPoints; i++) {
 			points[i].x = arrow[i][0] * scale;
 			points[i].y = arrow[i][1] * scale;
@@ -521,7 +549,7 @@ public:
 
 		// Draw something on the DIB section.
 		constexpr size_t nPoints = std::size(arrow);
-		POINT points[nPoints]{};
+		std::array<POINT, nPoints> points {};
 		for (size_t i = 0; i < nPoints; i++) {
 			points[i].x = std::lround(arrow[i][0] * scale);
 			points[i].y = std::lround(arrow[i][1] * scale);
@@ -543,7 +571,7 @@ public:
 		HPEN penOld = SelectPen(bm.DC(), pen);
 		HBRUSH brush = ::CreateSolidBrush(fillColour);
 		HBRUSH brushOld = SelectBrush(bm.DC(), brush);
-		::Polygon(bm.DC(), points, static_cast<int>(nPoints));
+		::Polygon(bm.DC(), points.data(), static_cast<int>(nPoints));
 		SelectPen(bm.DC(), penOld);
 		SelectBrush(bm.DC(), brushOld);
 		::DeleteObject(pen);
@@ -600,14 +628,12 @@ HCURSOR LoadReverseArrowCursor(UINT dpi) noexcept {
 	constexpr DWORD defaultCursorBaseSize = 32;
 	constexpr DWORD maxCursorBaseSize = 16*(1 + 15); // 16*(1 + CursorSize)
 	DWORD cursorBaseSize = 0;
-	HKEY hKey {};
-	LSTATUS status = ::RegOpenKeyExW(HKEY_CURRENT_USER, L"Control Panel\\Cursors", 0, KEY_QUERY_VALUE, &hKey);
-	if (status == ERROR_SUCCESS) {
-		if (std::optional<DWORD> baseSize = RegGetDWORD(hKey, L"CursorBaseSize")) {
+	if (RegKey key(HKEY_CURRENT_USER, L"Control Panel\\Cursors"); key) {
+		if (std::optional<DWORD> baseSize = key.GetDWORD(L"CursorBaseSize")) {
 			// CursorBaseSize is multiple of 16
-			cursorBaseSize = std::min(*baseSize & ~15, maxCursorBaseSize);
+			constexpr DWORD sizeMask = 15;
+			cursorBaseSize = std::min(*baseSize & ~sizeMask, maxCursorBaseSize);
 		}
-		::RegCloseKey(hKey);
 	}
 
 	int width = 0;
@@ -628,17 +654,16 @@ HCURSOR LoadReverseArrowCursor(UINT dpi) noexcept {
 
 	COLORREF fillColour = RGB(0xff, 0xff, 0xfe);
 	COLORREF strokeColour = RGB(0, 0, 1);
-	status = ::RegOpenKeyExW(HKEY_CURRENT_USER, L"Software\\Microsoft\\Accessibility", 0, KEY_QUERY_VALUE, &hKey);
-	if (status == ERROR_SUCCESS) {
+	if (RegKey key(HKEY_CURRENT_USER, L"Software\\Microsoft\\Accessibility"); key) {
 		constexpr DWORD customColour = 6;
-		if (std::optional<DWORD> cursorType = RegGetDWORD(hKey, L"CursorType")) {
+		if (std::optional<DWORD> cursorType = key.GetDWORD(L"CursorType")) {
 			switch (*cursorType) {
 			case 1: // black
 			case 4: // black
 				std::swap(fillColour, strokeColour);
 				break;
 			case customColour: // custom
-				if (std::optional<DWORD> cursorColor = RegGetDWORD(hKey, L"CursorColor")) {
+				if (std::optional<DWORD> cursorColor = key.GetDWORD(L"CursorColor")) {
 					fillColour = *cursorColor;
 				}
 				break;
@@ -646,7 +671,6 @@ HCURSOR LoadReverseArrowCursor(UINT dpi) noexcept {
 				break;
 			}
 		}
-		::RegCloseKey(hKey);
 	}
 
 	cursorHelper.Draw(fillColour, strokeColour);
