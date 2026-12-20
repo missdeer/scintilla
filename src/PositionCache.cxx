@@ -524,10 +524,7 @@ bool SignificantLines::LineMayCache(Sci::Line line) const noexcept {
 	}
 }
 
-LineLayoutCache::LineLayoutCache() :
-	level(LineCache::None),
-	maxValidity(LineLayout::ValidLevel::invalid), styleClock(-1) {
-}
+LineLayoutCache::LineLayoutCache() = default;
 
 LineLayoutCache::~LineLayoutCache() = default;
 
@@ -891,9 +888,6 @@ BreakFinder::BreakFinder(const LineLayout *ll_, const Selection *psel, ForwardRa
 	ll(ll_),
 	lineRange(lineRange_),
 	nextBreak(static_cast<int>(lineRange_.First())),
-	saeCurrentPos(0),
-	saeNext(0),
-	subBreak(-1),
 	pdoc(pdoc_),
 	encodingFamily(pdoc_->CodePageFamily()),
 	preprs(preprs_) {

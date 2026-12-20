@@ -115,24 +115,24 @@ public:
 	void EnsureBidiData();
 	void ClearPositions();
 	void Invalidate(ValidLevel validity_) noexcept;
-	Sci::Line LineNumber() const noexcept;
-	bool CanHold(Sci::Line lineDoc, int lineLength_) const noexcept;
-	int LineStart(int line) const noexcept;
-	int LineLength(int line) const noexcept;
+	[[nodiscard]] Sci::Line LineNumber() const noexcept;
+	[[nodiscard]] bool CanHold(Sci::Line lineDoc, int lineLength_) const noexcept;
+	[[nodiscard]] int LineStart(int line) const noexcept;
+	[[nodiscard]] int LineLength(int line) const noexcept;
 	enum class Scope { visibleOnly, includeEnd };
-	int LineLastVisible(int line, Scope scope) const noexcept;
-	Range SubLineRange(int subLine, Scope scope) const noexcept;
-	bool InLine(int offset, int line) const noexcept;
-	int SubLineFromPosition(int posInLine, PointEnd pe) const noexcept;
+	[[nodiscard]] int LineLastVisible(int line, Scope scope) const noexcept;
+	[[nodiscard]] Range SubLineRange(int subLine, Scope scope) const noexcept;
+	[[nodiscard]] bool InLine(int offset, int line) const noexcept;
+	[[nodiscard]] int SubLineFromPosition(int posInLine, PointEnd pe) const noexcept;
 	void AddLineStart(Sci::Position start);
 	void SetBracesHighlight(ForwardRange rangeLine, const Sci::Position braces[],
 		char bracesMatchStyle, int xHighlight, bool ignoreStyle);
 	void RestoreBracesHighlight(ForwardRange rangeLine, const Sci::Position braces[], bool ignoreStyle);
-	int FindBefore(XYPOSITION x, Range range) const noexcept;
-	int FindPositionFromX(XYPOSITION x, Range range, bool charPosition) const noexcept;
-	Point PointFromPosition(int posInLine, int lineHeight, PointEnd pe) const noexcept;
-	XYPOSITION XInLine(Sci::Position index) const noexcept;
-	int EndLineStyle() const noexcept;
+	[[nodiscard]] int FindBefore(XYPOSITION x, Range range) const noexcept;
+	[[nodiscard]] int FindPositionFromX(XYPOSITION x, Range range, bool charPosition) const noexcept;
+	[[nodiscard]] Point PointFromPosition(int posInLine, int lineHeight, PointEnd pe) const noexcept;
+	[[nodiscard]] XYPOSITION XInLine(Sci::Position index) const noexcept;
+	[[nodiscard]] int EndLineStyle() const noexcept;
 	[[nodiscard]] int LastStyle() const noexcept;
 	void WrapLine(const Document *pdoc, Sci::Position posLineStart, Wrap wrapState, XYPOSITION wrapWidth);
 	void CalculatePositions(Sci::Line line, const TabStopProvider &tsp, const ViewStyle &vstyle) noexcept;
@@ -156,24 +156,24 @@ struct ScreenLine : public IScreenLine {
 	void operator=(ScreenLine &&) = delete;
 	virtual ~ScreenLine();
 
-	std::string_view Text() const override;
-	size_t Length() const override;
-	size_t RepresentationCount() const override;
-	XYPOSITION Width() const override;
-	XYPOSITION Height() const override;
-	XYPOSITION TabWidth() const override;
-	XYPOSITION TabWidthMinimumPixels() const override;
-	const Font *FontOfPosition(size_t position) const override;
-	XYPOSITION RepresentationWidth(size_t position) const override;
-	XYPOSITION TabPositionAfter(XYPOSITION xPosition) const override;
+	[[nodiscard]] std::string_view Text() const override;
+	[[nodiscard]] size_t Length() const override;
+	[[nodiscard]] size_t RepresentationCount() const override;
+	[[nodiscard]] XYPOSITION Width() const override;
+	[[nodiscard]] XYPOSITION Height() const override;
+	[[nodiscard]] XYPOSITION TabWidth() const override;
+	[[nodiscard]] XYPOSITION TabWidthMinimumPixels() const override;
+	[[nodiscard]] const Font *FontOfPosition(size_t position) const override;
+	[[nodiscard]] XYPOSITION RepresentationWidth(size_t position) const override;
+	[[nodiscard]] XYPOSITION TabPositionAfter(XYPOSITION xPosition) const override;
 };
 
 struct SignificantLines {
-	Sci::Line lineCaret;
-	Sci::Line lineTop;
-	Sci::Line linesOnScreen;
-	Scintilla::LineCache level;
-	bool LineMayCache(Sci::Line line) const noexcept;
+	Sci::Line lineCaret = 0;
+	Sci::Line lineTop = 0;
+	Sci::Line linesOnScreen = 0;
+	Scintilla::LineCache level = Scintilla::LineCache::None;
+	[[nodiscard]] bool LineMayCache(Sci::Line line) const noexcept;
 };
 
 /**
@@ -181,11 +181,11 @@ struct SignificantLines {
 class LineLayoutCache {
 public:
 private:
-	Scintilla::LineCache level;
+	Scintilla::LineCache level = Scintilla::LineCache::None;
 	std::vector<std::shared_ptr<LineLayout>>cache;
-	LineLayout::ValidLevel maxValidity;
-	int styleClock;
-	size_t EntryForLine(Sci::Line line) const noexcept;
+	LineLayout::ValidLevel maxValidity = LineLayout::ValidLevel::invalid;
+	int styleClock = -1;
+	[[nodiscard]] size_t EntryForLine(Sci::Line line) const noexcept;
 	void AllocateForLevel(Sci::Line linesOnScreen, Sci::Line linesInDoc);
 public:
 	LineLayoutCache();
@@ -198,7 +198,7 @@ public:
 	void Deallocate() noexcept;
 	void Invalidate(LineLayout::ValidLevel validity_) noexcept;
 	void SetLevel(Scintilla::LineCache level_) noexcept;
-	Scintilla::LineCache GetLevel() const noexcept { return level; }
+	[[nodiscard]] Scintilla::LineCache GetLevel() const noexcept { return level; }
 	std::shared_ptr<LineLayout> Retrieve(Sci::Line lineNumber, Sci::Line lineCaret, int maxChars, int styleClock_,
 		Sci::Line linesOnScreen, Sci::Line linesInDoc);
 };
@@ -231,12 +231,12 @@ public:
 	void SetRepresentationAppearance(std::string_view charBytes, RepresentationAppearance appearance);
 	void SetRepresentationColour(std::string_view charBytes, ColourRGBA colour);
 	void ClearRepresentation(std::string_view charBytes);
-	const Representation *GetRepresentation(std::string_view charBytes) const;
-	const Representation *RepresentationFromCharacter(std::string_view charBytes) const;
-	bool ContainsCrLf() const noexcept {
+	[[nodiscard]] const Representation *GetRepresentation(std::string_view charBytes) const;
+	[[nodiscard]] const Representation *RepresentationFromCharacter(std::string_view charBytes) const;
+	[[nodiscard]] bool ContainsCrLf() const noexcept {
 		return crlf;
 	}
-	bool MayContain(unsigned char ch) const noexcept {
+	[[nodiscard]] bool MayContain(unsigned char ch) const noexcept {
 		return startByteHasReprs[ch] != 0;
 	}
 	void Clear();
@@ -267,9 +267,9 @@ class BreakFinder {
 	const ForwardRange lineRange;
 	int nextBreak;
 	std::vector<int> selAndEdge;
-	unsigned int saeCurrentPos;
-	int saeNext;
-	int subBreak;
+	unsigned int saeCurrentPos = 0;
+	int saeNext = 0;
+	int subBreak = -1;
 	const Document *pdoc;
 	const EncodingFamily encodingFamily;
 	const SpecialRepresentations *preprs;
@@ -291,8 +291,8 @@ public:
 	void operator=(const BreakFinder &) = delete;
 	void operator=(BreakFinder &&) = delete;
 	~BreakFinder() noexcept;
-	TextSegment Next();
-	bool More() const noexcept;
+	[[nodiscard]] TextSegment Next();
+	[[nodiscard]] bool More() const noexcept;
 	bool SetNextSingleByteWidth(const SingleByteWidths &singles) noexcept;
 };
 
@@ -303,7 +303,7 @@ public:
 	virtual ~IPositionCache() = default;
 	virtual void Clear() noexcept = 0;
 	virtual void SetSize(size_t size_) = 0;
-	virtual size_t GetSize() const noexcept = 0;
+	[[nodiscard]] virtual size_t GetSize() const noexcept = 0;
 	virtual void MeasureWidths(Surface *surface, const ViewStyle &vstyle, unsigned int styleNumber,
 		bool unicode, std::string_view sv, XYPOSITION *positions, bool needsLocking) = 0;
 };
