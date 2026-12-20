@@ -54,18 +54,19 @@ struct TabStopProvider {
 class XPositions {
 	// This struct has two phases with different meanings for the positions.
 	// During measuring, it holds the width of each byte.
-	// Then each is converted into positions offset from the expected value for its index
-	// assuming consistent character widths.
+	// Then each is converted into positions offset from its block start.
+	// Block starts are double-precision integral values at or just before the first
+	// position in their block.
 	// This allows using 32-bit values over huge lines without overflowing precision.
-	// Expects reasonably consistent text throughout the line - a line with many text
-	// characters at one end and many representations at the other could have inadequate
-	// precision in middle, for example.
 	std::unique_ptr<XWidth[]> positions;
-	XYPOSITION characterWidthMean = 0.0;
+	// blockStarts has 1 value per blockSize bytes of text. May be NULL for short lines
+	// to avoid allocation cost.
+	std::unique_ptr<XYPOSITION[]> blockStarts;
 protected:
+	static constexpr int blockSize = 10'000;
 	void SetSize(size_t size);
 	void Clear(size_t size);
-	void SetWidthMean(XYPOSITION characterWidthMean_) noexcept;
+	void SetBlockStart(int index, XYPOSITION width) noexcept;
 	[[nodiscard]] XWidth GetValue(Sci::Position index) const noexcept;
 	void SetPosition(int index, XYPOSITION position) noexcept;
 public:

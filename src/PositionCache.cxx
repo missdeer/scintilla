@@ -67,14 +67,25 @@ void BidiData::Resize(size_t maxLineLength_) {
 
 void XPositions::SetSize(size_t size) {
 	positions = std::make_unique<XWidth[]>(size);
+	if (size < blockSize) {
+		blockStarts = {};
+	} else {
+		blockStarts = std::make_unique<XYPOSITION[]>((size / blockSize) + 1);
+	}
 }
 
 void XPositions::Clear(size_t size) {
-	std::fill(&positions[0], &positions[size], 0.0f);
+	std::fill_n(&positions[0], size, 0.0f);
+	if (size >= blockSize) {
+		std::fill_n(&blockStarts[0], (size / blockSize) + 1, 0.0f);
+	}
 }
 
-void XPositions::SetWidthMean(XYPOSITION characterWidthMean_) noexcept {
-	characterWidthMean = characterWidthMean_;
+void XPositions::SetBlockStart(int index, XYPOSITION width) noexcept {
+	// For index 0 either blockStarts is NULL or blockStarts[0] == 0.0
+	if (index > 0) {
+		blockStarts[index / blockSize] = std::floor(width);
+	}
 }
 
 XWidth XPositions::GetValue(Sci::Position index) const noexcept {
@@ -82,19 +93,9 @@ XWidth XPositions::GetValue(Sci::Position index) const noexcept {
 }
 
 void XPositions::SetPosition(int index, XYPOSITION position) noexcept {
-	// When position is an integer, inaccuracy in the scaling then reverse scaling may produce
-	// a value that is close to but just below the original integer.
-	// Some text drawing APIs, like Win32 GDI will truncate which is a significant difference.
-	// If this will occur, force the scaled value to the nearest float above.
-	const XYPOSITION expected = characterWidthMean * index;
-	const XWidth scaled = static_cast<XWidth>(position - expected);
-	const XYPOSITION scaledBack = scaled + expected;
-	if ((position > scaledBack) && (std::floor(position) > std::floor(scaledBack))) {
-		// Nudge scaled larger
-		positions[index] = nextafterf(scaled, scaled + 1.0f);
-	} else {
-		positions[index] = scaled;
-	}
+	const XYPOSITION blockStart = (index < blockSize) ? 0.0f : blockStarts[index / blockSize];
+	const XWidth width = static_cast<XWidth>(position - blockStart);
+	positions[index] = width;
 }
 
 void XPositions::SetValue(int index, XWidth width) const noexcept {
@@ -106,12 +107,8 @@ XWidth *XPositions::PositionsFor(int index) const noexcept {
 }
 
 XYPOSITION XPositions::GetPosition(Sci::Position index) const noexcept {
-	const XYPOSITION x = positions[index] + (characterWidthMean * static_cast<XYPOSITION>(index));
-	// A position just above an integer by less than epsilonFloor will be moved to exactly that integer.
-	// This recovers integers put into the positions that have lost precision.
-	constexpr XYPOSITION epsilonFloor = 0.00005f;
-	const XYPOSITION floored = floor(x);
-	return ((x - epsilonFloor) >= floored) ? x : floored;
+	const XYPOSITION blockStart = (index < blockSize) ? 0.0f : blockStarts[index / blockSize];
+	return positions[index] + blockStart;
 }
 
 XYPOSITION XPositions::GetWidth(Sci::Position end, Sci::Position start) const noexcept {
@@ -424,8 +421,10 @@ void LineLayout::CalculatePositions(Sci::Line line, const TabStopProvider &tsp, 
 		if (chars[i] == '\t' && vstyle.tabDrawMode != TabDrawMode::ControlChar) {
 			widthAccurate = tsp.NextTabstopPos(line, widthAccurate, vstyle.tabWidth);
 		}
+		if ((i % blockSize) == 0) {
+			SetBlockStart(i, widthAccurate);
+		}
 	}
-	SetWidthMean(widthAccurate / (numCharsInLine ? numCharsInLine : 1));
 
 	// Accumulate absolute positions from widths and expand tabs
 	XYPOSITION xPosition = 0.0;
