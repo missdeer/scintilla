@@ -931,15 +931,18 @@ void ScintillaWin::CreateRenderTarget() {
 			}
 		}
 
-	} else { // DirectWrite or DirectWriteRetain
+	} else { // DirectWrite or DirectWriteRetain or DirectWriteSoftware
 
 		const RECT rc = GetClientRect(hw);
 
 		const int integralDeviceScaleFactor = GetFirstIntegralMultipleDeviceScaleFactor();
 		const FLOAT dpiTarget = dpiDefault * static_cast<float>(integralDeviceScaleFactor);
 
+		const D2D1_RENDER_TARGET_TYPE renderTargetType = (technology == Technology::DirectWriteSoftware) ?
+			D2D1_RENDER_TARGET_TYPE_SOFTWARE : D2D1_RENDER_TARGET_TYPE_DEFAULT;
+
 		const D2D1_RENDER_TARGET_PROPERTIES drtp = D2D1::RenderTargetProperties(
-			D2D1_RENDER_TARGET_TYPE_DEFAULT,
+			renderTargetType,
 			{ DXGI_FORMAT_UNKNOWN, D2D1_ALPHA_MODE_UNKNOWN },
 			dpiTarget, dpiTarget);
 
@@ -1638,6 +1641,10 @@ constexpr bool IsVisualCharacter(wchar_t charCode) noexcept {
 	return (charCode > lastAscii) || !IsControl(charCode);
 }
 
+constexpr bool ValidTech(Technology tech) {
+	return (tech >= Technology::Default && tech <= Technology::DirectWriteSoftware);
+}
+
 }
 
 namespace Scintilla::Internal {
@@ -1815,7 +1822,7 @@ void ScintillaWin::SizeWindow() {
 	rectangleClient = wMain.GetClientPosition();
 #if defined(USE_D2D)
 	HRESULT hrResize = E_FAIL;
-	if (((technology == Technology::DirectWrite) || (technology == Technology::DirectWriteRetain)) && targets.pHwndRT) {
+	if ((AnyOf(technology, Technology::DirectWrite, Technology::DirectWriteRetain, Technology::DirectWriteSoftware)) && targets.pHwndRT) {
 		// May be able to just resize the HWND render target
 		const int scaleFactor = GetFirstIntegralMultipleDeviceScaleFactor();
 		const D2D1_SIZE_U pixelSize = ::GetSizeUFromRect(GetClientRect(MainHWND()), scaleFactor);
@@ -2246,11 +2253,7 @@ sptr_t ScintillaWin::SciMessage(Message iMessage, uptr_t wParam, sptr_t lParam) 
 
 	case Message::SetTechnology:
 		if (const Technology technologyNew = static_cast<Technology>(wParam);
-			(technologyNew == Technology::Default) ||
-			(technologyNew == Technology::DirectWriteRetain) ||
-			(technologyNew == Technology::DirectWriteDC) ||
-			(technologyNew == Technology::DirectWrite) ||
-			(technologyNew == Technology::DirectWrite1)) {
+			ValidTech(technologyNew)) {
 			if (technology != technologyNew) {
 				if (technologyNew > Technology::Default) {
 #if defined(USE_D2D)
@@ -3977,8 +3980,11 @@ void ScintillaWin::CTPaint(HWND hWnd) {
 
 		const FLOAT dpiTarget = dpiDefault * static_cast<float>(scaleFactor);
 
+		const D2D1_RENDER_TARGET_TYPE renderTargetType = (technology == Technology::DirectWriteSoftware) ?
+			D2D1_RENDER_TARGET_TYPE_SOFTWARE : D2D1_RENDER_TARGET_TYPE_DEFAULT;
+
 		const D2D1_RENDER_TARGET_PROPERTIES drtp = D2D1::RenderTargetProperties(
-			D2D1_RENDER_TARGET_TYPE_DEFAULT,
+			renderTargetType,
 			{ DXGI_FORMAT_UNKNOWN, D2D1_ALPHA_MODE_UNKNOWN },
 			dpiTarget, dpiTarget);
 

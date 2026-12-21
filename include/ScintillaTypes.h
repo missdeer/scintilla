@@ -519,6 +519,7 @@ enum class Technology {
 	DirectWriteRetain = 2,
 	DirectWriteDC = 3,
 	DirectWrite1 = 4,
+	DirectWriteSoftware = 5,
 };
 
 enum class LineEndType {
