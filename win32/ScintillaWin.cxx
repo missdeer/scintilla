@@ -938,11 +938,8 @@ void ScintillaWin::CreateRenderTarget() {
 		const int integralDeviceScaleFactor = GetFirstIntegralMultipleDeviceScaleFactor();
 		const FLOAT dpiTarget = dpiDefault * static_cast<float>(integralDeviceScaleFactor);
 
-		const D2D1_RENDER_TARGET_TYPE renderTargetType = (technology == Technology::DirectWriteSoftware) ?
-			D2D1_RENDER_TARGET_TYPE_SOFTWARE : D2D1_RENDER_TARGET_TYPE_DEFAULT;
-
 		const D2D1_RENDER_TARGET_PROPERTIES drtp = D2D1::RenderTargetProperties(
-			renderTargetType,
+			RenderTargetType(technology),
 			{ DXGI_FORMAT_UNKNOWN, D2D1_ALPHA_MODE_UNKNOWN },
 			dpiTarget, dpiTarget);
 
@@ -3980,11 +3977,8 @@ void ScintillaWin::CTPaint(HWND hWnd) {
 
 		const FLOAT dpiTarget = dpiDefault * static_cast<float>(scaleFactor);
 
-		const D2D1_RENDER_TARGET_TYPE renderTargetType = (technology == Technology::DirectWriteSoftware) ?
-			D2D1_RENDER_TARGET_TYPE_SOFTWARE : D2D1_RENDER_TARGET_TYPE_DEFAULT;
-
 		const D2D1_RENDER_TARGET_PROPERTIES drtp = D2D1::RenderTargetProperties(
-			renderTargetType,
+			RenderTargetType(technology),
 			{ DXGI_FORMAT_UNKNOWN, D2D1_ALPHA_MODE_UNKNOWN },
 			dpiTarget, dpiTarget);
 

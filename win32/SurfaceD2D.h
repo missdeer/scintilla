@@ -22,6 +22,11 @@ using D3D11Device = ComPtr<ID3D11Device1>;
 HRESULT CreateDCRenderTarget(const D2D1_RENDER_TARGET_PROPERTIES *renderTargetProperties, DCRenderTarget &dcRT) noexcept;
 extern HRESULT CreateD3D(D3D11Device &device) noexcept;
 
+constexpr D2D1_RENDER_TARGET_TYPE RenderTargetType(Technology technology) {
+	return (technology == Technology::DirectWriteSoftware) ?
+		D2D1_RENDER_TARGET_TYPE_SOFTWARE : D2D1_RENDER_TARGET_TYPE_DEFAULT;
+}
+
 using WriteRenderingParams = ComPtr<IDWriteRenderingParams1>;
 
 struct RenderingParams {
