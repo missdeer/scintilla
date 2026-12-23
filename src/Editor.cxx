@@ -131,12 +131,6 @@ constexpr double wrapOneByteMaximum = wrapOneByteExpected * 10;
 
 }
 
-Timer::Timer() noexcept :
-		ticking(false), ticksToWait(0), tickerID{} {}
-
-Idler::Idler() noexcept :
-		state(false), idlerID(nullptr) {}
-
 Editor::Editor() : durationWrapOneByte(wrapOneByteExpected, wrapOneByteMinimum, wrapOneByteMaximum) {
 	ctrlID = 0;
 
@@ -171,16 +165,16 @@ Editor::Editor() : durationWrapOneByte(wrapOneByteExpected, wrapOneByteMinimum, 
 	wordSelectAnchorEndPos = 0;
 	wordSelectInitialCaretPos = -1;
 
-	caretPolicies.x = { CaretPolicy::Slop | CaretPolicy::Even, 50 };
+	caretPolicies.x = { CaretPolicy::Slop | CaretPolicy::Even, xCaretSlopDefault };
 	caretPolicies.y = { CaretPolicy::Even, 0 };
 
 	visiblePolicy = { 0, 0 };
 
 	searchAnchor = 0;
 
-	xCaretMargin = 50;
+	xCaretMargin = xCaretSlopDefault;
 	horizontalScrollBarVisible = true;
-	scrollWidth = 2000;
+	scrollWidth = scrollWidthDefault;
 	verticalScrollBarVisible = true;
 	endAtLastLine = true;
 	caretSticky = CaretSticky::Off;
@@ -4543,7 +4537,7 @@ void Editor::SetDragPosition(SelectionPosition newPos) {
 	}
 	if (!(posDrag == newPos)) {
 		const CaretPolicies dragCaretPolicies = {
-			CaretPolicySlop(CaretPolicy::Slop | CaretPolicy::Strict | CaretPolicy::Even, 50),
+			CaretPolicySlop(CaretPolicy::Slop | CaretPolicy::Strict | CaretPolicy::Even, xCaretSlopDefault),
 			CaretPolicySlop(CaretPolicy::Slop | CaretPolicy::Strict | CaretPolicy::Even, 2)
 		};
 		MovedCaret(newPos, posDrag, true, dragCaretPolicies);
@@ -8110,7 +8104,7 @@ sptr_t Editor::WndProc(Message iMessage, uptr_t wParam, sptr_t lParam) {
 		return static_cast<sptr_t>(vs.caret.style);
 
 	case Message::SetCaretWidth:
-		SetAppearance(vs.caret.width, std::clamp(static_cast<int>(wParam), 0, 20));
+		SetAppearance(vs.caret.width, std::clamp(static_cast<int>(wParam), 0, caretWidthMaximum));
 		break;
 
 	case Message::GetCaretWidth:

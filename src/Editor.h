@@ -14,22 +14,18 @@ namespace Scintilla::Internal {
  */
 class Timer {
 public:
-	bool ticking;
-	int ticksToWait;
+	bool ticking = false;
+	int ticksToWait = 0;
 	static constexpr int tickSize = 100;
-	TickerID tickerID;
-
-	Timer() noexcept;
+	TickerID tickerID {};
 };
 
 /**
  */
 class Idler {
 public:
-	bool state;
-	IdlerID idlerID;
-
-	Idler() noexcept;
+	bool state = false;
+	IdlerID idlerID {};
 };
 
 /**
@@ -46,10 +42,9 @@ enum class WorkItems {
 
 class WorkNeeded {
 public:
-	enum WorkItems items;
-	Sci::Position upTo;
+	enum WorkItems items = WorkItems::none;
+	Sci::Position upTo = 0;
 
-	WorkNeeded() noexcept : items(WorkItems::none), upTo(0) {}
 	void Reset() noexcept {
 		items = WorkItems::none;
 		upTo = 0;
@@ -67,11 +62,10 @@ public:
 class SelectionText {
 	std::string s;
 public:
-	bool rectangular;
-	bool lineCopy;
-	int codePage;
-	Scintilla::CharacterSet characterSet;
-	SelectionText() noexcept : rectangular(false), lineCopy(false), codePage(0), characterSet(Scintilla::CharacterSet::Ansi) {}
+	bool rectangular = false;
+	bool lineCopy = false;
+	int codePage = 0;
+	Scintilla::CharacterSet characterSet = Scintilla::CharacterSet::Ansi;
 	void Clear() noexcept {
 		s.clear();
 		rectangular = false;
@@ -90,22 +84,22 @@ public:
 	void Copy(const SelectionText &other) {
 		Copy(other.s, other.codePage, other.characterSet, other.rectangular, other.lineCopy);
 	}
-	const char *Data() const noexcept {
+	[[nodiscard]] const char *Data() const noexcept {
 		return s.c_str();
 	}
-	size_t Length() const noexcept {
+	[[nodiscard]] size_t Length() const noexcept {
 		return s.length();
 	}
-	std::string_view AsView() const noexcept {
+	[[nodiscard]] std::string_view AsView() const noexcept {
 		return std::string_view(s);
 	}
-	size_t LengthWithTerminator() const noexcept {
+	[[nodiscard]] size_t LengthWithTerminator() const noexcept {
 		return s.length() + 1;
 	}
-	std::string_view AsViewWithTerminator() const noexcept {
-		return std::string_view(s.c_str(), s.length()+1);
+	[[nodiscard]] std::string_view AsViewWithTerminator() const noexcept {
+		return { s.c_str(), s.length()+1 };
 	}
-	bool Empty() const noexcept {
+	[[nodiscard]] bool Empty() const noexcept {
 		return s.empty();
 	}
 private:
@@ -133,7 +127,7 @@ struct WrapPending {
 		if (start == line)
 			start++;
 	}
-	bool NeedsWrap() const noexcept {
+	[[nodiscard]] bool NeedsWrap() const noexcept {
 		return start < end;
 	}
 	bool AddRange(Sci::Line lineStart, Sci::Line lineEnd) noexcept {
@@ -151,12 +145,18 @@ struct WrapPending {
 	}
 };
 
+inline constexpr int xCaretSlopDefault = 50;
+inline constexpr int scrollWidthDefault = 2000;
+inline constexpr int caretWidthMaximum = 20;
+
 struct CaretPolicySlop {
-	Scintilla::CaretPolicy policy;	// Combination from CaretPolicy::Slop, CaretPolicy::Strict, CaretPolicy::Jumps, CaretPolicy::Even
-	int slop;	// Pixels for X, lines for Y
+	// Combination from CaretPolicy::Slop, CaretPolicy::Strict, CaretPolicy::Jumps, CaretPolicy::Even
+	Scintilla::CaretPolicy policy = static_cast<Scintilla::CaretPolicy>(0);
+	int slop = 0;	// Pixels for X, lines for Y
+	constexpr CaretPolicySlop() noexcept = default;
 	CaretPolicySlop(Scintilla::CaretPolicy policy_, intptr_t slop_) noexcept :
 		policy(policy_), slop(static_cast<int>(slop_)) {}
-	CaretPolicySlop(uintptr_t policy_=0, intptr_t slop_=0) noexcept :
+	CaretPolicySlop(uintptr_t policy_, intptr_t slop_) noexcept :
 		policy(static_cast<Scintilla::CaretPolicy>(policy_)), slop(static_cast<int>(slop_)) {}
 };
 
@@ -166,9 +166,11 @@ struct CaretPolicies {
 };
 
 struct VisiblePolicySlop {
-	Scintilla::VisiblePolicy policy;	// Combination from VisiblePolicy::Slop, VisiblePolicy::Strict
-	int slop;	// Pixels for X, lines for Y
-	VisiblePolicySlop(uintptr_t policy_ = 0, intptr_t slop_ = 0) noexcept :
+	// Combination from VisiblePolicy::Slop, VisiblePolicy::Strict
+	Scintilla::VisiblePolicy policy = static_cast<Scintilla::VisiblePolicy>(0);
+	int slop = 0;	// Pixels for X, lines for Y
+	constexpr VisiblePolicySlop() noexcept = default;
+	VisiblePolicySlop(uintptr_t policy_, intptr_t slop_) noexcept :
 		policy(static_cast<Scintilla::VisiblePolicy>(policy_)), slop(static_cast<int>(slop_)) {}
 };
 
