@@ -741,18 +741,12 @@ class AutoSurface {
 private:
 	std::unique_ptr<Surface> surf;
 public:
-	AutoSurface(const Editor *ed) :
+	explicit AutoSurface(const Editor *ed) :
 		surf(ed->CreateMeasurementSurface())  {
 	}
 	AutoSurface(SurfaceID sid, const Editor *ed, std::optional<Scintilla::Technology> technology = {}) :
 		surf(ed->CreateDrawingSurface(sid, technology)) {
 	}
-	// Deleted so AutoSurface objects can not be copied.
-	AutoSurface(const AutoSurface &) = delete;
-	AutoSurface(AutoSurface &&) = delete;
-	void operator=(const AutoSurface &) = delete;
-	void operator=(AutoSurface &&) = delete;
-	~AutoSurface() = default;
 	Surface *operator->() const noexcept {
 		return surf.get();
 	}
