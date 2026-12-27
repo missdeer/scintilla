@@ -173,7 +173,6 @@ public:
 	[[nodiscard]] Sci::Position MainCaret() const noexcept;
 	[[nodiscard]] Sci::Position MainAnchor() const noexcept;
 	SelectionRange &Rectangular() noexcept;
-	[[nodiscard]] SelectionRange RectangularCopy() const noexcept;
 	[[nodiscard]] SelectionSegment Limits() const noexcept;
 	// This is for when you want to move the caret in response to a
 	// user direction command - for rectangular selections, use the range
