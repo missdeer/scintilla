@@ -20,6 +20,7 @@ TESTEDSRC=\
  ../../src/CharacterType.cxx \
  ../../src/CharClassify.cxx \
  ../../src/ContractionState.cxx \
+ ../../src/DBCS.cxx \
  ../../src/Decoration.cxx \
  ../../src/Document.cxx \
  ../../src/Geometry.cxx \

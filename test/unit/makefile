@@ -63,6 +63,7 @@ CharacterCategoryMap.o \
 CharacterType.o \
 CharClassify.o \
 ContractionState.o \
+DBCS.o \
 Decoration.o \
 Document.o \
 Geometry.o \

@@ -161,6 +161,7 @@
     <ClCompile Include="..\..\src\CharacterType.cxx" />
     <ClCompile Include="..\..\src\CharClassify.cxx" />
     <ClCompile Include="..\..\src\ContractionState.cxx" />
+    <ClCompile Include="..\..\src\DBCS.cxx" />
     <ClCompile Include="..\..\src\Decoration.cxx" />
     <ClCompile Include="..\..\src\Document.cxx" />
     <ClCompile Include="..\..\src\Geometry.cxx" />

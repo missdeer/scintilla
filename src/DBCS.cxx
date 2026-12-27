@@ -9,7 +9,7 @@
 
 #include <vector>
 #include <array>
-#include <map>
+#include <forward_list>
 #include <algorithm>
 
 #include "DBCS.h"
@@ -112,14 +112,14 @@ struct CodePageFoldMap {
 	explicit CodePageFoldMap(int codePage_) noexcept : codePage {codePage_} {}
 };
 
-using CodePageToFoldMap = std::vector<CodePageFoldMap>;
+using CodePageToFoldMap = std::forward_list<CodePageFoldMap>;
 CodePageToFoldMap cpToFoldMap;
 
 }
 
 FoldMap *DBCSCreateFoldMap(int codePage) {
-	cpToFoldMap.emplace_back(codePage);
-	return &(cpToFoldMap.back().foldMap);
+	cpToFoldMap.emplace_front(codePage);
+	return &(cpToFoldMap.front().foldMap);
 }
 
 const FoldMap *DBCSGetFoldMap(int codePage) {
