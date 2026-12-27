@@ -450,9 +450,6 @@ public:
 	explicit operator bool() const noexcept {
 		return bm && pixels;
 	}
-	[[nodiscard]] DWORD *Pixels() const noexcept {
-		return pixels;
-	}
 	[[nodiscard]] unsigned char *Bytes() const noexcept {
 		return reinterpret_cast<unsigned char *>(pixels);
 	}
