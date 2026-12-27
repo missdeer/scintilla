@@ -1002,7 +1002,7 @@ CharacterExtracted Document::CharacterAfter(Sci::Position position) const noexce
 	if (IsDBCSLeadByteNoExcept(leadByte)) {
 		const unsigned char trailByte = cb.UCharAt(position + 1);
 		if (IsDBCSTrailByteNoExcept(trailByte)) {
-			return {leadByte, trailByte};
+			return CharacterExtracted::DBCS(leadByte, trailByte);
 		}
 	}
 	return {leadByte, 1};
