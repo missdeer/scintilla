@@ -6,6 +6,7 @@
 #include <cstring>
 
 #include <stdexcept>
+#include <utility>
 #include <string_view>
 #include <vector>
 #include <optional>
@@ -101,7 +102,7 @@ TEST_CASE("DecorationList") {
 		constexpr int value = 59;
 		constexpr Sci::Position position = 4;
 		constexpr Sci::Position fillLength = 3;
-		decol->FillRange(position, value, fillLength);
+		std::ignore = decol->FillRange(position, value, fillLength);
 		decol->DeleteRange(position, fillLength);
 		// Only decorator became empty so removed -> both start and end are 0
 		REQUIRE(decol->Start(indicator, 5) == 0);
@@ -115,7 +116,7 @@ TEST_CASE("DecorationList") {
 		constexpr int value = 59;
 		constexpr Sci::Position position = 4;
 		constexpr Sci::Position fillLength = 3;
-		decol->FillRange(position, value, fillLength);
+		std::ignore = decol->FillRange(position, value, fillLength);
 		decol->DeleteLexerDecorations();
 		// Only decorator became empty so removed -> both start and end are 0
 		REQUIRE(decol->Start(indicator, 5) == 0);
@@ -130,8 +131,8 @@ TEST_CASE("DecorationList") {
 		constexpr Sci::Position position = 4;
 		constexpr Sci::Position fillLength = 3;
 		// Fill range with one value then reverse by filling with 0 which should invert the initial fill
-		decol->FillRange(position, value, fillLength);
-		decol->FillRange(position, 0, fillLength);
+		std::ignore = decol->FillRange(position, value, fillLength);
+		std::ignore = decol->FillRange(position, 0, fillLength);
 		// Only decorator became empty so removed -> both start and end are 0
 		REQUIRE(decol->Start(indicator, 5) == 0);
 		REQUIRE(decol->End(indicator, 5) == 0);
