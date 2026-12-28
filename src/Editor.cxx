@@ -8600,6 +8600,7 @@ sptr_t Editor::WndProc(Message iMessage, uptr_t wParam, sptr_t lParam) {
 
 	case Message::SetRepresentation:
 		reprs->SetRepresentation(ConstCharPtrFromUPtr(wParam), ConstCharPtrFromSPtr(lParam));
+		InvalidateStyleRedraw();
 		break;
 
 	case Message::GetRepresentation: {
@@ -8613,14 +8614,17 @@ sptr_t Editor::WndProc(Message iMessage, uptr_t wParam, sptr_t lParam) {
 
 	case Message::ClearRepresentation:
 		reprs->ClearRepresentation(ConstCharPtrFromUPtr(wParam));
+		InvalidateStyleRedraw();
 		break;
 
 	case Message::ClearAllRepresentations:
 		SetRepresentations();
+		InvalidateStyleRedraw();
 		break;
 
 	case Message::SetRepresentationAppearance:
 		reprs->SetRepresentationAppearance(ConstCharPtrFromUPtr(wParam), static_cast<RepresentationAppearance>(lParam));
+		InvalidateStyleRedraw();
 		break;
 
 	case Message::GetRepresentationAppearance: {
