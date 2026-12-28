@@ -70,6 +70,7 @@ ScintillaConstants.py
 ScintillaEditBase.intermediate.manifest
 ScintillaEdit.intermediate.manifest
 qt/*/Makefile
+object_script.*
 cov-int
 .vs
 meson-private
