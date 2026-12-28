@@ -1878,6 +1878,14 @@ class TestRepresentations(unittest.TestCase):
 		result = self.ed.GetRepresentationColour(ohmSign)
 		self.assertEqual(result, 0x10203040)
 
+	def testClearBug(self):
+		# https://sourceforge.net/p/scintilla/bugs/2525/
+		xs = 3000 * b"x"
+		self.ed.InsertText(0, xs)
+		self.ed.ClearRepresentation(b"\r")
+		v = self.ed.PointXFromPosition(0, 3000)
+		self.assertTrue(v > 0)
+
 @unittest.skipUnless(lexersAvailable, "no lexers included")
 class TestProperties(unittest.TestCase):
 

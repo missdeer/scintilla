@@ -322,6 +322,10 @@ void EditView::CalculateSingles(const EditModel &model, Surface *surface, const 
 	for (char ch = 0; ch < ' '; ch++) {
 		if (ch != '\t') {
 			const Representation *repr = model.reprs->GetRepresentation(std::string_view(&ch, 1));
+			if (!repr || repr->stringRep.empty()) {
+				singlesState = SinglesState::impossible;
+				return;
+			}
 			posCache->MeasureWidths(surface, vstyle, StyleControlChar, true, repr->stringRep,
 				repWidth.data(), callerMultiThreaded);
 			XWidth representationWidth = static_cast<XWidth>(repWidth[repr->stringRep.length() - 1]);
