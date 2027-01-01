@@ -1,6 +1,6 @@
 // File to suppress cppcheck warnings for files that will not be fixed.
 // Does not suppress warnings where an additional occurrence of the warning may be of interest.
-// Configured for cppcheck 2.20
+// Configured for cppcheck 2.23
 
 // Just a report of how many checkers are run
 checkersReport
@@ -33,9 +33,6 @@ returnByReference:scintilla/src/Selection.h
 // MarginView access to all bits is safe and is better defined in later versions of C++
 shiftTooManyBitsSigned:scintilla/src/MarginView.cxx
 
-// Doesn't understand changing dropWentOutside in Editor
-knownConditionTrueFalse:scintilla/win32/ScintillaWin.cxx
-
 // GetData is implementing interface so shouldn't add const
 constParameterPointer:scintilla/win32/ScintillaWin.cxx
 
@@ -44,7 +41,6 @@ functionStatic:scintilla/win32/PlatWin.cxx
 
 // Doesn't handle intptr_t (long long) being signed
 knownConditionTrueFalse:scintilla/src/Editor.cxx
-knownConditionTrueFalse:scintilla/src/EditView.cxx
 
 // This makes no sense
 CastIntegerToAddressAtReturn:scintilla\src\DBCS.cxx
@@ -73,6 +69,7 @@ knownConditionTrueFalse:scintilla/qt/ScintillaEditBase/PlatQt.cpp
 unknownMacro:scintilla/gtk/PlatGTK.cxx
 // G_END_DECLS
 unknownMacro:scintilla/gtk/scintilla-marshal.h
+uninitMemberVarNoCtor:scintilla/include/ScintillaWidget.h
 
 // Marshaling hidden from cppcheck
 unusedFunction:scintilla/gtk/scintilla-marshal.c
@@ -116,9 +113,6 @@ unreadVariable:scintilla/test/unit/*.cxx
 
 // Checks for moves move to variables that are not read but the moved from is checked
 accessMoved:scintilla/test/unit/*.cxx
-
-// 'obviously' true tests are still useful
-knownConditionTrueFalse:scintilla/test/unit/*.cxx
 
 // fields in TEST_CASE could be restricted to SECTION but not interesting
 variableScope:scintilla/test/unit/*.cxx
